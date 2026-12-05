@@ -1,0 +1,7 @@
+{
+  "last_answer_quality": "evasive",
+  "last_answer_note": "The founder said 'we are confident the modules will perform the same in the field' but did not name the largest device measured, gave no module milestone date, and offered no evidence beyond the lab cells.",
+  "question": "Your deck says “Our tandem modules deliver 30% more power from the same roof.” (deck_v1.pdf p.3), while the lab table shows an 18% gain on small cells. What measurement supports 30%?",
+  "topic": "unsupported_performance",
+  "done": false
+}

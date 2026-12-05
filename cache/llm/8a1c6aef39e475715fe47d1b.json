@@ -1,0 +1,7 @@
+{
+  "last_answer_quality": "evasive",
+  "last_answer_note": "The founder said \"we are confident the modules will perform the same in the field\" and \"field testing will come later\", which concedes there is no module or field data and leaves the TRL 7 claim unsupported.",
+  "question": "Your deck says \"Our tandem modules deliver 30% more power from the same roof,\" but the tech report's Table 2 shows an 18% relative gain on small cells. What measurement supports 30%?",
+  "topic": "unsupported_performance",
+  "done": false
+}

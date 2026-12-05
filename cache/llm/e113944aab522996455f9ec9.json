@@ -1,0 +1,57 @@
+{
+  "thesis_alignment": "TerraVolt is climate and energy deep tech at pre-seed/seed, and the Europe/MENA fit looks plausible, but the thesis depends on founders being honest about where the technology stands. Here the deck overstates readiness and performance, and the founder did not correct either.",
+  "strengths": [
+    "The technical report is candid: it states TRL 4 to 5, no module or field testing and no certification started, which is the honest baseline we need.",
+    "The lab data is real and repeated: an 18% relative power gain on small cells, with a mean of 17.6% over 12 cells.",
+    "The company reports some services revenue from feasibility studies and engineering work, so there is some commercial activity."
+  ],
+  "principal_concerns": [
+    "The deck claims TRL 7 and 'ready for industrial deployment', while the report shows lab cells at TRL 4 to 5. The founder repeated the claim and conceded field testing is still to come.",
+    "The headline '30% more power' is a projection. The measured gain is 18% on 1 cm2 cells, and the founder gave no model or measurement for 30%.",
+    "The deck says €120k revenue for 2025, the model says €80k, and the founder repeated €120k without proof. The raise is €800k but use of funds totals €550k, leaving €250k unexplained.",
+    "There is no cap table, and the founder admits ownership is not formalised. No paying pilot or customer commitment was shown."
+  ],
+  "conditions_for_reconsideration": [
+    "Restate the deck to TRL 4 to 5 and replace the 30% claim with the measured 18% on cells, clearly labelled as cell-level lab data.",
+    "Provide a funded, specific plan with dates and costs for module-scale prototyping, outdoor testing and IEC 61215 certification.",
+    "Reconcile 2025 revenue between deck and model, and share invoices or contracts for the services revenue.",
+    "Rebuild the use of funds so it totals the amount raised with each line tied to a milestone, and share a formal cap table. Also show a paying pilot or signed customer commitment."
+  ],
+  "criteria": [
+    {
+      "criterion_id": "trl_evidence",
+      "status": "red",
+      "reason": "The deck claims TRL 7 while the technical report says TRL 4 to 5 with no module or field testing, and the founder did not retract the claim."
+    },
+    {
+      "criterion_id": "technical_claims",
+      "status": "red",
+      "reason": "The deck's 30% power gain is not supported by the report's measured 18% on small cells, and the founder called it a projection with no data."
+    },
+    {
+      "criterion_id": "commercial_validation",
+      "status": "amber",
+      "reason": "There is services revenue from feasibility studies, but the figure is disputed and unevidenced, and no paying pilot or signed customer commitment was shown."
+    },
+    {
+      "criterion_id": "financial_consistency",
+      "status": "red",
+      "reason": "The deck shows €120k revenue for 2025 while the financial model shows €80k, and the founder gave no explanation."
+    },
+    {
+      "criterion_id": "raise_milestones",
+      "status": "red",
+      "reason": "The deck asks for €800k but the use-of-funds table totals €550k, and the founder could not say what the other €250k finances."
+    },
+    {
+      "criterion_id": "thesis_fit",
+      "status": "green",
+      "reason": "TerraVolt is climate and energy deep tech raising a pre-seed/seed round, which fits the fund's sector and stage."
+    },
+    {
+      "criterion_id": "dataroom_completeness",
+      "status": "red",
+      "reason": "The cap table is missing from the data room and the founder says it has not been formalised."
+    }
+  ]
+}

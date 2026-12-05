@@ -1,0 +1,7 @@
+{
+  "last_answer_quality": "evasive",
+  "last_answer_note": "The founder did not name the largest device built or its measured result, and said only that \"lab results are very strong\" and that modules will \"perform the same in the field\", which the report does not support.",
+  "question": "Your deck says “Our tandem modules deliver 30% more power from the same roof.” (deck_v1.pdf p.3), but your technical report measures an 18% gain on small cells. Where does the 30% come from?",
+  "topic": "unsupported_performance",
+  "done": false
+}

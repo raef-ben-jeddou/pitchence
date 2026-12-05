@@ -1,0 +1,46 @@
+{
+  "thesis_alignment": "Good fit: a hardware and energy company based in Tunisia, raising €800k, which is above the angel's usual €25k-€100k ticket but plausible alongside a lead or other angels, with a founder who explains the technology simply and shows early customer proof.",
+  "strengths": [
+    "Documents are clean: TRL, performance claims, revenue and use of funds all match, and all five data room files are present.",
+    "Two letters of intent from Sousse and Sfax, and both sites agreed to host a paid six-month pilot, with €90k of pilot fees in the 2026 plan.",
+    "Credible, complementary team: CEO with a PhD and eight years in PV research, CTO from a European cell manufacturer, COO with ten years of industrial operations in Tunisia, working together full time since 2023.",
+    "Honest about gaps: the founder said plainly there is no field data yet and that the pilot is designed to produce it."
+  ],
+  "principal_concerns": [
+    "The founder did not name the biggest technical risk in moving from lab to pilot, or say what pilot result would show it is resolved.",
+    "Evidence is lab-only: 1 cm2 cells, 12 repeats and 500 hours of damp-heat, with no field data yet.",
+    "The ask of €800k is larger than a typical angel ticket, so the round depends on a lead or co-investors."
+  ],
+  "conditions_for_reconsideration": [
+    "Name the single biggest technical risk in scaling from lab to pilot and define the pass or fail pilot metrics that would show it is resolved.",
+    "Share the signed letters of intent and the pilot terms, including fee schedule and what happens if the pilot fails.",
+    "Show the round structure: who is leading, how much angels are expected to fill, and what milestones are reached before the next raise."
+  ],
+  "criteria": [
+    {
+      "criterion_id": "team",
+      "status": "green",
+      "reason": "The CEO (PhD, eight years in PV research), CTO (process engineering at a European cell manufacturer) and COO (ten years of industrial operations) are relevant, have worked together since 2023, and the founder answered precisely and admitted there is no field data."
+    },
+    {
+      "criterion_id": "story_clarity",
+      "status": "green",
+      "reason": "The founder explained the path simply from TRL 5 lab validation to a paid two-site pilot, and the analyst confirmed the deck's readiness and performance claims match the technical documents."
+    },
+    {
+      "criterion_id": "traction",
+      "status": "green",
+      "reason": "The founder cited two letters of intent from Sousse and Sfax, with both sites agreeing to host a paid six-month pilot, and €90k of pilot fees included in the 2026 plan."
+    },
+    {
+      "criterion_id": "numbers_consistency",
+      "status": "green",
+      "reason": "The analyst verified that deck revenue matches the financial model and the raise matches the use-of-funds total, and the founder's figures in the interview matched the documents."
+    },
+    {
+      "criterion_id": "ask",
+      "status": "green",
+      "reason": "The €800k ask was itemised line by line (€230k, €250k, €200k, €80k, €40k), tied to milestones, and matches the use-of-funds total."
+    }
+  ]
+}

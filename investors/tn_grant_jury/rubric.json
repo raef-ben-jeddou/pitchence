@@ -1,0 +1,24 @@
+{
+  "investor_id": "tn_grant_jury",
+  "name": "Tunisian innovation grant jury",
+  "criteria": [
+    {"id": "innovation_feasibility", "name": "Innovation and technical feasibility", "weight": 25,
+     "green": "Clear innovation, with test evidence that matches the stated readiness.",
+     "red": "Readiness or performance claims the evidence does not support."},
+    {"id": "local_impact", "name": "Local impact (jobs, Tunisian value chain)", "weight": 20,
+     "green": "Specific local jobs and Tunisian suppliers named.",
+     "red": "No local impact described."},
+    {"id": "budget_consistency", "name": "Budget consistency", "weight": 20,
+     "green": "Budget lines add up and match the amount requested in every document.",
+     "red": "Totals contradict each other across documents."},
+    {"id": "work_plan", "name": "Realistic work plan and milestones", "weight": 15,
+     "green": "Dated milestones that follow from the current readiness level.",
+     "red": "Timeline skips validation steps or has no milestones."},
+    {"id": "team_capacity", "name": "Team capacity", "weight": 10,
+     "green": "Team has the technical and industrial skills the work plan needs.",
+     "red": "Key skills are missing from the team."},
+    {"id": "documentation", "name": "Documentation completeness", "weight": 10,
+     "green": "All required documents are present.",
+     "red": "One or more required documents are missing."}
+  ]
+}

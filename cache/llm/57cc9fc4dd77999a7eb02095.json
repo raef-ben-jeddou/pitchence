@@ -1,0 +1,52 @@
+{
+  "thesis_alignment": "Partial fit: TerraVolt is a Tunisia-based pilot-stage company with a technically sound project, which suits the programme's stage and geography. The application is framed around an €800k equity-style raise rather than a grant, and the local impact is not yet specific.",
+  "strengths": [
+    "The deck's TRL 5 claim and every performance claim match the measured test data in the technical report.",
+    "The amount raised matches the use-of-funds total, and revenue in the deck matches the financial model.",
+    "All five required documents are in the data room, including the cap table.",
+    "The next step is concrete: a six-month paid pilot with two sites in Sousse and Sfax, backed by letters of intent."
+  ],
+  "principal_concerns": [
+    "Local impact is vague: the founder did not say how many of the four Sousse hires are new Tunisian engineers, and named no local suppliers or training.",
+    "The founder did not say which budget lines the grant of up to 150,000 TND would pay for, or how much co-financing the company will add.",
+    "The work plan has milestones at months 6, 12 and 15 but no start date and no named grant-funded deliverables, and it is framed around the next equity round."
+  ],
+  "conditions_for_reconsideration": [
+    "Show which use-of-funds lines the grant would finance and state the company's co-financing amount, with totals that match across all documents.",
+    "Give the number of new Tunisian hires in Sousse, their roles and start dates, and name the local suppliers and training partners, including the role of the Monastir lab.",
+    "Provide a dated work plan for the grant period with a start date, named deliverables and a results reporting date.",
+    "Share copies of the two letters of intent from Sousse and Sfax."
+  ],
+  "criteria": [
+    {
+      "criterion_id": "innovation_feasibility",
+      "status": "green",
+      "reason": "The analyst checks passed: the TRL 5 claim and all performance claims match measured test data, and the founder's account of lab validation and the next pilot step is consistent with the documents."
+    },
+    {
+      "criterion_id": "local_impact",
+      "status": "amber",
+      "reason": "The founder mentioned Sousse hires, a Monastir university lab and Tunisian pilot sites, but never said how many hires are new Tunisian recruits or named local suppliers or training."
+    },
+    {
+      "criterion_id": "budget_consistency",
+      "status": "amber",
+      "reason": "The raise matches the use-of-funds total, but the founder did not say which lines the grant would finance or how much co-financing the company will put in."
+    },
+    {
+      "criterion_id": "work_plan",
+      "status": "amber",
+      "reason": "The founder gave dated milestones at months 6, 12 and 15 that follow from TRL 5, but there is no start date, no named grant deliverables, and the plan is framed around the next equity round."
+    },
+    {
+      "criterion_id": "team_capacity",
+      "status": "green",
+      "reason": "The CTO ran process engineering at a European cell manufacturer and the COO has ten years of industrial operations in Tunisia, which covers the technical and industrial skills the pilot needs."
+    },
+    {
+      "criterion_id": "documentation",
+      "status": "green",
+      "reason": "The analyst check confirmed the deck, financials, technical report, use of funds and cap table are all present."
+    }
+  ]
+}

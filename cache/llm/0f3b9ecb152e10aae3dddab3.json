@@ -1,0 +1,7 @@
+{
+  "last_answer_quality": "partial",
+  "last_answer_note": "The founder admitted the 30% is a projection from lab cells, which contradicts the deck's present-tense claim, but gave no module-level measurement or basis for the extrapolation.",
+  "question": "Your deck says revenue in 2025 was €120k from feasibility studies and engineering services, but your financial model shows total revenue of €20k for the first year. Which figure is correct, and can you show the invoices behind it?",
+  "topic": "revenue_mismatch",
+  "done": false
+}

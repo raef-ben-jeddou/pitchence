@@ -1,0 +1,58 @@
+{
+  "thesis_alignment": "TerraVolt fits well: climate and energy deep tech, a seed-sized €800k raise, and pilots in Tunisia, which is inside the fund's Europe and MENA focus. The technical risk is the kind the fund accepts if the founder stays honest about where the technology stands.",
+  "strengths": [
+    "The founder states TRL 5 from laboratory validation and does not claim industrial readiness, which matches how this fund likes founders to speak.",
+    "The €800k use of funds adds up (230+250+200+80+40) and each line is tied to a milestone in the use-of-funds table.",
+    "The team mixes industrial process engineering (CTO at a cell manufacturer) with ten years of industrial operations in Tunisia (COO).",
+    "The data room is complete and the Analyst found no inconsistencies across documents."
+  ],
+  "principal_concerns": [
+    "The two pilot customers in Sousse and Sfax have only non-binding letters of intent; the €45k per-site fees are still under negotiation, so there is no paying pilot yet.",
+    "The founder did not say who pays to install and operate the units on site, or how much of the €250k pilot line is covered by the €90k of fees.",
+    "No test data was cited for the TRL 5 claim in the interview, and the pilot pass thresholds were not defined.",
+    "The next funding event, its size and timing were not named, and nobody was named to lead the on-site pilot."
+  ],
+  "conditions_for_reconsideration": [
+    "1. Provide the signed pilot agreements, or at least the LOIs showing the €45k per-site fee, and a timeline for signing.",
+    "2. Provide a pilot cost budget that splits installation and operating costs between customer fees and this round's money.",
+    "3. Point to the specific tests in the technical report that support TRL 5, and set measurable pass thresholds for the pilot.",
+    "4. Name the pilot lead for Sousse and Sfax, and state the next funding event with its expected size and timing."
+  ],
+  "criteria": [
+    {
+      "criterion_id": "trl_evidence",
+      "status": "amber",
+      "reason": "The founder states TRL 5 from laboratory validation with a funded pilot as next step, but cited no specific test data and gave no pilot pass thresholds."
+    },
+    {
+      "criterion_id": "technical_claims",
+      "status": "amber",
+      "reason": "The Analyst found no unsupported claims, but the founder named no measured data or test conditions in the interview, so support is not fully shown."
+    },
+    {
+      "criterion_id": "commercial_validation",
+      "status": "amber",
+      "reason": "There are two letters of intent in Sousse and Sfax, which the founder admits are not binding, and the €45k pilot fees are still being negotiated."
+    },
+    {
+      "criterion_id": "financial_consistency",
+      "status": "green",
+      "reason": "The Analyst found no contradictions between the deck and the financial model."
+    },
+    {
+      "criterion_id": "raise_milestones",
+      "status": "amber",
+      "reason": "The €800k allocation adds up and ties to milestones, but the split of pilot installation and operating costs between the €90k fees and the round was not explained, and the next funding event was not named."
+    },
+    {
+      "criterion_id": "thesis_fit",
+      "status": "green",
+      "reason": "This is climate and energy deep tech at seed with pilots in Tunisia, inside the fund's Europe and MENA focus."
+    },
+    {
+      "criterion_id": "dataroom_completeness",
+      "status": "green",
+      "reason": "The deck, financials, technical report, use of funds and cap table are all in the data room."
+    }
+  ]
+}

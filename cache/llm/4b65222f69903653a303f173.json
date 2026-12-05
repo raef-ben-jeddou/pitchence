@@ -1,0 +1,67 @@
+{
+  "findings": [
+    {
+      "check_id": "trl_vs_evidence",
+      "severity": "high",
+      "title": "Deck claims TRL 7 but evidence shows laboratory-stage TRL 4 to 5",
+      "why_it_matters": "Investors will price the round on a system prototype proven in the field, but the report shows only 1 cm2 lab cells with no module or outdoor testing.",
+      "required_action": "Restate readiness as TRL 4 to 5 in the deck and present module-scale prototype and outdoor pilot testing as a funded future milestone.",
+      "evidence": [
+        {
+          "doc": "deck_v1.pdf",
+          "ref": "p.4",
+          "quote": "Technology readiness: TRL 7, ready for industrial deployment."
+        },
+        {
+          "doc": "tech_report_v1.pdf",
+          "ref": "p.2",
+          "quote": "Current readiness: laboratory validation (TRL 4 to 5)."
+        },
+        {
+          "doc": "tech_report_v1.pdf",
+          "ref": "p.2",
+          "quote": "No module-scale prototype has been tested."
+        },
+        {
+          "doc": "tech_report_v1.pdf",
+          "ref": "p.2",
+          "quote": "No outdoor or field testing has been performed to date."
+        },
+        {
+          "doc": "tech_report_v1.pdf",
+          "ref": "p.4",
+          "quote": "Certification work (IEC 61215) has not started."
+        }
+      ]
+    },
+    {
+      "check_id": "performance_vs_evidence",
+      "severity": "high",
+      "title": "30% power gain claim exceeds the measured 18% gain",
+      "why_it_matters": "The deck overstates the headline benefit by about two thirds compared with the lab data, and the measured figure is for small cells rather than modules on a roof.",
+      "required_action": "Replace the 30% claim with the measured 18% relative gain (mean 17.6% over 12 cells) and state that it comes from 1 cm2 lab cells under STC.",
+      "evidence": [
+        {
+          "doc": "deck_v1.pdf",
+          "ref": "p.3",
+          "quote": "Our tandem modules deliver 30% more power from the same roof."
+        },
+        {
+          "doc": "tech_report_v1.pdf",
+          "ref": "p.3",
+          "quote": "Table 2: Relative power gain versus reference silicon cell: 18%."
+        },
+        {
+          "doc": "tech_report_v1.pdf",
+          "ref": "p.3",
+          "quote": "Measurements repeated on 12 cells; mean relative gain 17.6%."
+        },
+        {
+          "doc": "tech_report_v1.pdf",
+          "ref": "p.2",
+          "quote": "No module-scale prototype has been tested."
+        }
+      ]
+    }
+  ]
+}

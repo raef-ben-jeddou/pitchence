@@ -1,0 +1,21 @@
+{
+  "investor_id": "angel",
+  "name": "Business angel",
+  "criteria": [
+    {"id": "team", "name": "Team and founder credibility", "weight": 25,
+     "green": "Relevant experience, and the founder answers questions honestly and precisely.",
+     "red": "Founder overclaims or cannot back statements."},
+    {"id": "story_clarity", "name": "Clarity of the story", "weight": 20,
+     "green": "Problem, customer, solution and evidence are explained simply and consistently.",
+     "red": "Story relies on claims the documents contradict."},
+    {"id": "traction", "name": "Traction evidence", "weight": 20,
+     "green": "Paid pilots, revenue or signed commitments.",
+     "red": "No customer evidence."},
+    {"id": "numbers_consistency", "name": "Consistency of the numbers", "weight": 20,
+     "green": "Figures match across deck, financial model and answers.",
+     "red": "Figures contradict each other."},
+    {"id": "ask", "name": "Size and use of the ask", "weight": 15,
+     "green": "Ask adds up to the use of funds and buys clear milestones.",
+     "red": "Ask does not match the use of funds."}
+  ]
+}

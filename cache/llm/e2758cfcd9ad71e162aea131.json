@@ -1,0 +1,84 @@
+{
+  "claims": [
+    {
+      "metric": "performance_gain_pct",
+      "year": null,
+      "value": "18%",
+      "doc": "deck_v2.pdf",
+      "ref": "p.3",
+      "quote": "Our tandem cells delivered 18% more power than reference silicon cells in laboratory tests (see Technical"
+    },
+    {
+      "metric": "trl_claimed",
+      "year": null,
+      "value": "TRL 5",
+      "doc": "deck_v2.pdf",
+      "ref": "p.4",
+      "quote": "Technology readiness: TRL 5 lab-validated; next milestone: 6-month industrial pilot with 2 prospective"
+    },
+    {
+      "metric": "other",
+      "year": null,
+      "value": "2 letters of intent",
+      "doc": "deck_v2.pdf",
+      "ref": "p.5",
+      "quote": "2 letters of intent from industrial sites in Sousse and Sfax."
+    },
+    {
+      "metric": "other",
+      "year": null,
+      "value": "3 manufacturers",
+      "doc": "deck_v2.pdf",
+      "ref": "p.5",
+      "quote": "Paid feasibility studies delivered to 3 manufacturers."
+    },
+    {
+      "metric": "revenue",
+      "year": 2025,
+      "value": "€80k",
+      "doc": "deck_v2.pdf",
+      "ref": "p.6",
+      "quote": "Revenue 2025: €80k (feasibility studies and engineering services)."
+    },
+    {
+      "metric": "other",
+      "year": null,
+      "value": "55%",
+      "doc": "deck_v2.pdf",
+      "ref": "p.6",
+      "quote": "Gross margin on services: 55%."
+    },
+    {
+      "metric": "other",
+      "year": 2030,
+      "value": "1.2 GW",
+      "doc": "deck_v2.pdf",
+      "ref": "p.7",
+      "quote": "Serviceable market estimated at 1.2 GW of industrial rooftop capacity by 2030."
+    },
+    {
+      "metric": "other",
+      "year": null,
+      "value": "8 years",
+      "doc": "deck_v2.pdf",
+      "ref": "p.9",
+      "quote": "CEO: PhD in materials science, 8 years in photovoltaic research."
+    },
+    {
+      "metric": "other",
+      "year": 2027,
+      "value": "12 engineering and assembly jobs",
+      "doc": "deck_v2.pdf",
+      "ref": "p.9",
+      "quote": "Local impact: 12 engineering and assembly jobs in Sousse by 2027, sourcing glass and frames from"
+    },
+    {
+      "metric": "raise_amount",
+      "year": null,
+      "value": "€800k",
+      "doc": "deck_v2.pdf",
+      "ref": "p.10",
+      "quote": "We are raising €800k in a pre-seed / seed round."
+    }
+  ]
+}

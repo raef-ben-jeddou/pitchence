@@ -1,0 +1,7 @@
+{
+  "last_answer_quality": "evasive",
+  "last_answer_note": "The founder answered a question about test data with 'two letters of intent from industrial sites in Sousse and Sfax' and excitement, which says nothing about module testing or the TRL 4 to 5 evidence in the tech report.",
+  "question": "Your deck says \"Our tandem modules deliver 30% more power from the same roof,\" but Table 2 in your tech report shows an 18% gain on cells, with a mean of 17.6% across 12 cells. What measurement supports 30% at module level?",
+  "topic": "unsupported_performance",
+  "done": false
+}

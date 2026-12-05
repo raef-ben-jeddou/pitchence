@@ -1,0 +1,7 @@
+{
+  "last_answer_quality": "partial",
+  "last_answer_note": "The founder said they have \"completed laboratory validation and reached TRL 5\" with a six-month pilot next, but gave no test data or document to back the TRL level, and laboratory validation alone does not normally equal TRL 5.",
+  "question": "Point me to the specific test report or data set that supports TRL 5, and say what was tested, at what scale and under what conditions.",
+  "topic": "trl_mismatch",
+  "done": false
+}

@@ -1,0 +1,7 @@
+{
+  "last_answer_quality": "partial",
+  "last_answer_note": "The founder gave specific evidence (1 cm2 lab cells, 12 repeats, 500 hours damp-heat, no field data) and was candid about the lack of field data, but did not explain why that evidence amounts to TRL 5 rather than a lower laboratory-stage level.",
+  "question": "Lab cells of 1 cm2 and 500 hours of damp-heat are laboratory results, so what specific evidence would justify calling this TRL 5 rather than an earlier level, and what would you need to show to reach module-scale performance?",
+  "topic": "trl_mismatch",
+  "done": false
+}

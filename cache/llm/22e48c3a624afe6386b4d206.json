@@ -1,0 +1,52 @@
+{
+  "thesis_alignment": "TerraVolt fits the programme's focus on technically feasible, industrial-stage work in Tunisia, with a pilot in Sousse and Sfax and hires in Sousse. It is weaker on proof of local impact, and the grant fit is unclear because the budget is built around an €800k equity raise, not a grant of up to 150,000 TND with co-financing.",
+  "strengths": [
+    "Claimed TRL 5 matches the lab test evidence, and every performance claim in the deck is backed by measured data.",
+    "Dated milestones (damp-heat at month 6, pilot data at month 12, pre-certification at month 15) follow from lab-level readiness.",
+    "Two letters of intent from Sousse and Sfax, with paid pilot fees of €90k in the 2026 plan.",
+    "All five required documents are present, and the deck, financial model and use of funds agree."
+  ],
+  "principal_concerns": [
+    "Local impact is not shown: asked twice, the founder never said how many of the four Sousse hires are new Tunisian engineers, or named any local supplier or university.",
+    "The founder did not say which budget lines the grant would pay for or how much co-financing the company will put in.",
+    "The founder never said what share of the pilot budget goes to Tunisian suppliers."
+  ],
+  "conditions_for_reconsideration": [
+    "State how many of the four Sousse engineering hires are new Tunisian recruits, with roles and start dates, plus any training you will provide.",
+    "Name the Tunisian suppliers, universities or labs you will use, and the amount going to each.",
+    "Submit a grant-specific budget showing which lines the up to 150,000 TND pays for and the company's own cash co-financing.",
+    "Confirm the pilot sites in Sousse and Sfax and the pilot budget split between Tunisian and foreign spend."
+  ],
+  "criteria": [
+    {
+      "criterion_id": "innovation_feasibility",
+      "status": "green",
+      "reason": "The analyst checks passed: the TRL 5 claim matches the lab test evidence and every performance claim is backed by measured data."
+    },
+    {
+      "criterion_id": "local_impact",
+      "status": "amber",
+      "reason": "Four Sousse hires and pilot sites in Sousse and Sfax point to local impact, but the founder twice avoided saying how many hires are new Tunisian engineers and named no local supplier."
+    },
+    {
+      "criterion_id": "budget_consistency",
+      "status": "green",
+      "reason": "The analyst found the amount raised matches the use-of-funds total and revenue figures match the financial model, though the grant share and co-financing were not explained."
+    },
+    {
+      "criterion_id": "work_plan",
+      "status": "green",
+      "reason": "The milestones at months 6, 12 and 15 follow from TRL 5 and include a six-month industrial pilot and damp-heat testing before commercial deployment."
+    },
+    {
+      "criterion_id": "team_capacity",
+      "status": "green",
+      "reason": "The CEO has a PhD and eight years in PV research, the CTO ran process engineering at a cell manufacturer, and the COO has ten years of industrial operations in Tunisia."
+    },
+    {
+      "criterion_id": "documentation",
+      "status": "green",
+      "reason": "The analyst confirmed the deck, financials, technical report, use of funds and cap table are all present."
+    }
+  ]
+}

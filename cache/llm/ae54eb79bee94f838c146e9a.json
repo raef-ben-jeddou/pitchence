@@ -1,0 +1,58 @@
+{
+  "thesis_alignment": "Strong fit: TerraVolt is climate and energy deep tech raising €800k at seed, within the €300k to €1M ticket range, with pilots in Tunisia and engineering hires in Sousse, which sit inside the Europe and MENA geography.",
+  "strengths": [
+    "The deck's TRL claim matches the test evidence, and the founder said plainly that TRL 5 rests on laboratory validation only.",
+    "Every performance claim in the deck is backed by measured data in the technical report.",
+    "The €800k raise matches the use-of-funds total, and the founder tied each line to a milestone (damp-heat at month 6, pilot data at month 12, pre-certification at month 15).",
+    "The team mixes industrial experience: the CTO ran process engineering at a European cell manufacturer and the COO has ten years of industrial operations in Tunisia."
+  ],
+  "principal_concerns": [
+    "Commercial proof is thin: the two letters of intent from Sousse and Sfax are not binding, and the €45k per-site pilot fees are still under negotiation.",
+    "The founder did not say which on-site installation and operating costs the €90k of pilot fees covers versus this round's money, so pilot economics are unclear.",
+    "No one was named to lead the on-site pilot in Sousse and Sfax.",
+    "The next funding event and the pilot pass thresholds were not stated, so it is unclear what results would unlock the next round."
+  ],
+  "conditions_for_reconsideration": [
+    "Provide signed pilot agreements, or at least written fee commitments, with both sites at the stated €45k each.",
+    "Give a pilot cost breakdown showing which installation and operating costs the €90k of fees covers and which the €250k of this round covers.",
+    "Name the person who will lead the on-site pilot and describe their industrial hardware experience.",
+    "State the next funding event, its size and timing, and the specific pilot pass thresholds (for example reliability and operating economics) needed to raise it."
+  ],
+  "criteria": [
+    {
+      "criterion_id": "trl_evidence",
+      "status": "green",
+      "reason": "The Analyst check passed that the deck's TRL matches the test evidence, and the founder honestly stated TRL 5 from laboratory validation with a funded, specific six-month pilot as the next milestone."
+    },
+    {
+      "criterion_id": "technical_claims",
+      "status": "green",
+      "reason": "The Analyst check passed that every performance claim in the deck is backed by measured test data in the technical documents."
+    },
+    {
+      "criterion_id": "commercial_validation",
+      "status": "amber",
+      "reason": "The founder holds two letters of intent from Sousse and Sfax, but admitted they are not binding and that the €45k pilot fees are still being negotiated, so there is no signed or paying commitment yet."
+    },
+    {
+      "criterion_id": "financial_consistency",
+      "status": "green",
+      "reason": "The Analyst check passed that the deck's revenue figures match the financial model, and the €90k pilot fees are cited as part of the 2026 plan."
+    },
+    {
+      "criterion_id": "raise_milestones",
+      "status": "green",
+      "reason": "The raise matches the use-of-funds total, and the founder's €230k, €250k, €200k, €80k and €40k lines add up to €800k and are tied to milestones, although the next funding event was not named."
+    },
+    {
+      "criterion_id": "thesis_fit",
+      "status": "green",
+      "reason": "TerraVolt is climate and energy deep tech raising a seed round of €800k with pilots and hires in Tunisia, which fits the fund's sector, stage and MENA geography."
+    },
+    {
+      "criterion_id": "dataroom_completeness",
+      "status": "green",
+      "reason": "The Analyst check passed and the file list shows the deck, financials, technical report, use of funds and cap table are all present."
+    }
+  ]
+}

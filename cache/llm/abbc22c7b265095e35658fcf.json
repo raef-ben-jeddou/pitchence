@@ -1,0 +1,46 @@
+{
+  "thesis_alignment": "TerraVolt fits the hardware and energy focus, the pre-seed/seed stage and the Tunisian geography, and the €800k ask is above a single ticket but workable alongside other angels or a lead. The thesis puts founders first, and the founder's refusal to discuss their own background weakens the fit.",
+  "strengths": [
+    "Technology readiness of TRL 5 matches the test evidence in the technical documents, and every performance claim in the deck is backed by measured data.",
+    "Two letters of intent from sites in Sousse and Sfax, with both agreeing to host a paid six-month pilot and €90k of fees in the 2026 plan.",
+    "Deck revenue matches the financial model, and the €800k raise matches the use-of-funds total, itemised line by line with milestones.",
+    "The CTO has process engineering experience at a European cell manufacturer and the COO has ten years of industrial operations in Tunisia."
+  ],
+  "principal_concerns": [
+    "The founder did not say what they personally did before TerraVolt, even after being asked three times, and answered with first hires, lab access and a pointer to the data room.",
+    "The founder gave no answer on how long the three founders have worked together, so team cohesion is unknown.",
+    "The lab evidence behind TRL 5 was not described in the interview, although the documents support the claim."
+  ],
+  "conditions_for_reconsideration": [
+    "1. Give a short, direct account of the CEO's own background and what qualifies them to lead the move from lab to industrial pilot.",
+    "2. State how long the CEO, CTO and COO have worked together and in what roles.",
+    "3. Explain simply, in a meeting, the lab evidence behind TRL 5 and what the pilot must prove."
+  ],
+  "criteria": [
+    {
+      "criterion_id": "team",
+      "status": "red",
+      "reason": "The founder dodged three direct questions about their own background and how long the team has worked together, so the CTO and COO experience is the only credibility shown and the founder cannot be judged on honesty and precision."
+    },
+    {
+      "criterion_id": "story_clarity",
+      "status": "green",
+      "reason": "The analyst checks passed on technology readiness and performance claims, and the founder explained the TRL 5 status and the next-step pilot simply and consistently with the documents."
+    },
+    {
+      "criterion_id": "traction",
+      "status": "green",
+      "reason": "The founder cited two letters of intent from Sousse and Sfax with both sites agreeing to host a paid six-month pilot, and the €90k of fees is in the 2026 plan."
+    },
+    {
+      "criterion_id": "numbers_consistency",
+      "status": "green",
+      "reason": "Analyst checks confirmed that deck revenue matches the financial model and the raise matches the use-of-funds total, and the founder's figures in the interview matched."
+    },
+    {
+      "criterion_id": "ask",
+      "status": "green",
+      "reason": "The €800k ask matches the use-of-funds total and the founder itemised each line (€230k, €250k, €200k, €80k, €40k) against milestones."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "thesis_alignment": "TerraVolt is a hardware and energy company with a plausible location fit, and the angel backs founders first, but the founder's answers were evasive and the deck overclaims, so the core test of honesty and clarity is not met. The €800k ask is also above the €25k to €100k ticket range, though it could work as part of a syndicate.",
+  "strengths": [
+    "The lab data is real: a measured 18% relative power gain, repeated on 12 cells (mean 17.6%), is an interesting early result.",
+    "The founder admitted the 30% gain is a projection, and that field testing and the cap table are still to come.",
+    "The company reports revenue from feasibility studies and engineering services, which points to some customer interest."
+  ],
+  "principal_concerns": [
+    "The deck says TRL 7 and ready for industrial deployment, but the technical report shows lab-stage TRL 4 to 5, with no module, outdoor or IEC 61215 work. The founder repeated the claim instead of explaining it.",
+    "The deck claims 30% more power, but the lab data shows 18% on small cells, and the founder gave no model for how 18% becomes 30%.",
+    "The numbers do not match: 2025 revenue is €120k in the deck and €80k in the financial model, and the founder could not name contracts or invoices.",
+    "The ask is €800k but the use of funds totals €550k, leaving €250k unexplained, and there is no cap table or share offered."
+  ],
+  "conditions_for_reconsideration": [
+    "1. Restate the deck so that TRL, power gain and readiness match the technical report, with the 18% measured gain shown clearly and the 30% labelled as a projection with assumptions.",
+    "2. Reconcile 2025 revenue between the deck and the financial model, and provide the contracts or invoices behind the figure.",
+    "3. Provide a use-of-funds table that adds up to the amount raised, or cut the ask, with milestones for what the money buys.",
+    "4. Provide a formal cap table and state the share offered for the round, plus a plan and timeline for module-scale and outdoor testing."
+  ],
+  "criteria": [
+    {
+      "criterion_id": "team",
+      "status": "red",
+      "reason": "The founder gave evasive answers on TRL, the largest device built and revenue, and repeated deck claims that the technical report contradicts."
+    },
+    {
+      "criterion_id": "story_clarity",
+      "status": "red",
+      "reason": "The story relies on TRL 7 and a 30% gain that the technical report contradicts with TRL 4 to 5 and an 18% lab gain on small cells."
+    },
+    {
+      "criterion_id": "traction",
+      "status": "amber",
+      "reason": "The founder cites about €120k from feasibility studies and engineering services, but the financial model shows €80k and no contracts or invoices were named."
+    },
+    {
+      "criterion_id": "numbers_consistency",
+      "status": "red",
+      "reason": "2025 revenue is €120k in the deck and €80k in the financial model, and the €800k ask does not match the €550k use of funds."
+    },
+    {
+      "criterion_id": "ask",
+      "status": "red",
+      "reason": "The €800k ask exceeds the €550k use-of-funds total by €250k, and the founder could not say what the extra money pays for."
+    }
+  ]
+}

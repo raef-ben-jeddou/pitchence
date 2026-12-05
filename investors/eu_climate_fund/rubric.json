@@ -1,0 +1,27 @@
+{
+  "investor_id": "eu_climate_fund",
+  "name": "EU climate deep-tech fund",
+  "criteria": [
+    {"id": "trl_evidence", "name": "Technology readiness backed by evidence", "weight": 25,
+     "green": "Claimed TRL matches the test evidence and the next milestone is funded and specific.",
+     "red": "Claimed TRL is above what the evidence demonstrates."},
+    {"id": "technical_claims", "name": "Technical claims backed by data", "weight": 15,
+     "green": "Every performance claim quotes measured data and its test conditions.",
+     "red": "A headline performance claim is not supported by test data."},
+    {"id": "commercial_validation", "name": "Commercial validation", "weight": 15,
+     "green": "Paying pilot or signed customer commitment.",
+     "red": "No customer evidence at all."},
+    {"id": "financial_consistency", "name": "Financial consistency", "weight": 15,
+     "green": "Numbers match across deck and financial model.",
+     "red": "Key figures contradict each other across documents."},
+    {"id": "raise_milestones", "name": "Raise linked to milestones", "weight": 15,
+     "green": "Use of funds adds up to the raise and each line is tied to a milestone.",
+     "red": "Use of funds does not add up to the raise."},
+    {"id": "thesis_fit", "name": "Market and thesis fit", "weight": 10,
+     "green": "Climate or energy deep tech in Europe or MENA at pre-seed or seed.",
+     "red": "Outside the fund's sector, stage or geography."},
+    {"id": "dataroom_completeness", "name": "Data room completeness", "weight": 5,
+     "green": "Deck, financials, technical report, use of funds and cap table are all present.",
+     "red": "One or more required documents are missing."}
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "thesis_alignment": "TerraVolt is a tandem solar technology company, which could suit a grant for prototype and pilot work, but the file does not show Tunisian registration, local jobs or suppliers. The deck also overstates readiness (TRL 7 claimed, TRL 4 to 5 shown), and the budget does not add up, which are the jury's red flags.",
+  "strengths": [
+    "Lab data is real: 12 small cells were measured, with a mean relative power gain of 17.6% (18% in the report table) versus reference silicon.",
+    "The founder admitted the 30% figure is a projection, not a measurement.",
+    "The founder was honest that the cap table has not been formalised."
+  ],
+  "principal_concerns": [
+    "The deck claims TRL 7 and industrial deployment, but the technical report shows lab cells at TRL 4 to 5, with no module, outdoor or field tests and no IEC 61215 work. The founder did not address this.",
+    "The budget does not match: the deck asks for €800k but the use-of-funds table totals €550k. The founder could not explain the €250k gap.",
+    "Revenue for 2025 is €120k in the deck but €80k in the financial model, and the founder named no invoices.",
+    "The cap table is missing, and no date was given to produce it. No Tunisian jobs, suppliers or work plan with dated milestones appear in the file or the answers."
+  ],
+  "conditions_for_reconsideration": [
+    "Restate readiness as TRL 4 to 5 in the deck, and show a dated plan with milestones from lab cell to module to outdoor test to certification.",
+    "Provide one budget that matches the amount requested in every document, with each line justified and the €250k gap explained or removed.",
+    "Give a list of the Tunisian jobs to be created, the Tunisian suppliers and the engineers to be trained, with names and locations.",
+    "Provide the cap table with the share split, and reconcile 2025 revenue between the deck and the financial model with invoices."
+  ],
+  "criteria": [
+    {
+      "criterion_id": "innovation_feasibility",
+      "status": "red",
+      "reason": "The deck claims TRL 7 and a 30% gain, but the report shows lab cells at TRL 4 to 5 with an 18% gain, and the founder gave no evidence beyond the lab cells."
+    },
+    {
+      "criterion_id": "local_impact",
+      "status": "amber",
+      "reason": "No document finding or answer names Tunisian jobs or suppliers, so local impact is not shown, although the interview did not ask about it directly."
+    },
+    {
+      "criterion_id": "budget_consistency",
+      "status": "red",
+      "reason": "The deck asks for €800k while the use-of-funds total is €550k, the deck and model disagree on 2025 revenue, and the founder could not explain the €250k gap."
+    },
+    {
+      "criterion_id": "work_plan",
+      "status": "red",
+      "reason": "The founder claims industrial deployment readiness, skips module and field testing ('field testing will come later') and gave no dated module milestone."
+    },
+    {
+      "criterion_id": "team_capacity",
+      "status": "amber",
+      "reason": "The team produced real lab results on 12 cells, but nothing shows the industrial, module or certification skills needed for the next stages."
+    },
+    {
+      "criterion_id": "documentation",
+      "status": "red",
+      "reason": "The cap table is missing from the data room, and the founder said it has not been formalised and gave no date to provide it."
+    }
+  ]
+}

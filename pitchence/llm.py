@@ -1,0 +1,94 @@
+"""Single entry point for every LLM call in Pitchence.
+
+- Model comes from PITCHENCE_MODEL in .env (never hard-coded elsewhere).
+- Output is validated against a pydantic schema (structured outputs).
+- Every successful response is recorded under cache/llm/<hash>.json.
+  With PITCHENCE_REPLAY=1 the call is served from that record only (no network),
+  which is the offline demo fallback.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+from typing import TypeVar
+
+import anthropic
+from dotenv import load_dotenv
+from pydantic import BaseModel, ValidationError
+
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
+
+MODEL = os.environ.get("PITCHENCE_MODEL", "claude-sonnet-5-5")
+CACHE_DIR = ROOT / "cache" / "llm"
+
+T = TypeVar("T", bound=BaseModel)
+
+_client: anthropic.Anthropic | None = None
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+def _get_client() -> anthropic.Anthropic:
+    global _client
+    if _client is None:
+        _client = anthropic.Anthropic()  # key from ANTHROPIC_API_KEY (loaded from .env)
+    return _client
+
+
+def replay_mode() -> bool:
+    return os.environ.get("PITCHENCE_REPLAY", "0") == "1"
+
+
+def _key(system: str, user: str, schema: type[BaseModel]) -> str:
+    payload = json.dumps(
+        {"model": MODEL, "system": system, "user": user, "schema": schema.__name__},
+        sort_keys=True,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
+
+
+def call_json(system: str, user: str, schema: type[T], *, use_cache: bool = True,
+              effort: str = "medium", max_tokens: int = 16000) -> T:
+    """Call the model and return a validated `schema` instance."""
+    key = _key(system, user, schema)
+    path = CACHE_DIR / f"{key}.json"
+
+    if replay_mode():  # offline: never touch the network
+        if path.exists():
+            return schema.model_validate_json(path.read_text(encoding="utf-8"))
+        raise LLMError(f"Replay mode: no cached response for {schema.__name__} ({key})")
+    if use_cache and path.exists():
+        return schema.model_validate_json(path.read_text(encoding="utf-8"))
+
+    last_err: Exception | None = None
+    for _attempt in range(2):  # one retry on validation failure
+        response = _get_client().messages.parse(
+            model=MODEL,
+            max_tokens=max_tokens,
+            system=system,
+            output_config={"effort": effort},
+            messages=[{"role": "user", "content": user}],
+            output_format=schema,
+        )
+        if response.stop_reason == "refusal":
+            raise LLMError(f"Model refused ({schema.__name__}): {response.stop_details}")
+        if response.stop_reason == "max_tokens":
+            last_err = LLMError("Output truncated at max_tokens")
+            continue
+        try:
+            result = response.parsed_output
+            if result is None:
+                raise LLMError("No parsed output")
+            result = schema.model_validate(result.model_dump())
+        except (ValidationError, LLMError) as e:
+            last_err = e
+            continue
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_text(result.model_dump_json(indent=2), encoding="utf-8")
+        return result
+    raise LLMError(f"LLM call failed for {schema.__name__}: {last_err}")

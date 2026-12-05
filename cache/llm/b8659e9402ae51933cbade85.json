@@ -1,0 +1,7 @@
+{
+  "last_answer_quality": "evasive",
+  "last_answer_note": "The founder repeated that the technology is \"validated and ready for industrial deployment\" without addressing the technical report's TRL 4 to 5 statement or offering any test evidence.",
+  "question": "Your technical report says \"No module-scale prototype has been tested\" and \"No outdoor or field testing has been performed to date.\" What is the largest device you have measured, and what would a module-scale and outdoor test cost and how long would it take?",
+  "topic": "trl_mismatch",
+  "done": false
+}

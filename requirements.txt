@@ -1,0 +1,12 @@
+anthropic>=1.0
+python-dotenv
+pydantic>=2
+reportlab
+openpyxl
+pymupdf
+pandas
+pytest
+streamlit
+# RAG (step 3; cuttable, see plan)
+chromadb
+sentence-transformers
