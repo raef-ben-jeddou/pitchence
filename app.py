@@ -7,6 +7,8 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
+import shutil
+import uuid
 from html import escape
 from pathlib import Path
 
@@ -22,12 +24,12 @@ from pitchence.associate import first_question, record_answer
 from pitchence.compare import compare
 from pitchence.demo import answer_for
 from pitchence.investors import INVESTOR_IDS, load_investor
-from pitchence.llm import LLMError, replay_mode, set_replay
+from pitchence.llm import LLMError, replay_mode, set_cache_dir, set_replay
 from pitchence.parsing import list_files
 from pitchence.partner import run_partner
 from pitchence.pipeline import RunResult, dataroom_folder
 from pitchence.scoring import VERDICT_LABELS
-from pitchence import ui, voice
+from pitchence import ui, uploads, voice
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
@@ -45,10 +47,23 @@ st.markdown(ui.CSS, unsafe_allow_html=True)
 # ---------------------------------------------------------------------------
 DEFAULTS = {"step": 0, "version": "v1", "investor_id": "eu_climate_fund", "analyst": None,
             "transcript": [], "interview_over": False, "partner": None, "runs": {},
-            "replay": True}
+            "replay": True, "source": "example", "startup": "TerraVolt", "upload_dirs": {},
+            "await_fixed": False}
 for k, v in DEFAULTS.items():
     st.session_state.setdefault(k, v if not isinstance(v, (dict, list)) else type(v)())
 S = st.session_state
+S.setdefault("session_id", uuid.uuid4().hex)  # names this visitor's upload folder
+
+UPLOADS = ROOT / "uploads"              # founders' files: git-ignored, one folder per session
+UPLOAD_CACHE = ROOT / "cache" / "uploads"  # their AI responses, kept apart from the demo recordings
+
+
+def is_upload() -> bool:
+    return S.source == "upload"
+
+
+def folder(version: str) -> Path:
+    return Path(S.upload_dirs[version]) if is_upload() else dataroom_folder(version)
 
 
 def go(step: int):
@@ -71,7 +86,13 @@ def reset_rooms():
 
 
 def run_key(version: str, investor_id: str) -> str:
-    return f"{version}|{investor_id}"
+    return f"{S.source}|{version}|{investor_id}"
+
+
+def interactive() -> bool:
+    """Can this visitor type or speak answers? Always for their own data room; for the
+    TerraVolt example only when not locked to the recorded demo."""
+    return is_upload() or not live_locked()
 
 
 # Public deployment: set PITCHENCE_LIVE_PASSWORD (a Space secret) and visitors only ever replay
@@ -89,7 +110,9 @@ def llm_guard(label: str, fn, *args, **kwargs):
         with st.spinner(label):
             return fn(*args, **kwargs)
     except (LLMError, anthropic.APIError) as e:
-        if replay_mode():
+        if is_upload():
+            st.error(f"The AI step failed: {e}. Try again in a moment.")
+        elif replay_mode():
             st.warning("This step isn't in the recorded demo (it covers the demo answers only). "
                        "Use the demo answer" + (". Live answers are reserved for the presenter in this public "
                                                 "demo." if live_locked() else
@@ -119,14 +142,19 @@ def voice_ready() -> bool:
 with st.sidebar:
     st.image(str(ASSETS / "logo_dark.png"), width="stretch")
     st.caption("The room you walk into before the real one.")
-    st.markdown(f"**Startup:** TerraVolt (fictional)  \n**Data room:** {VERSION_LABEL[S.version]}  \n"
+    st.markdown(f"**Startup:** {escape(S.startup)}{' (your data room)' if is_upload() else ' (fictional example)'}"
+                f"  \n**Data room:** {VERSION_LABEL[S.version]}  \n"
                 f"**Investor:** {load_investor(S.investor_id).name}")
     if st.button("Start over", width="stretch"):
+        shutil.rmtree(UPLOADS / S.session_id, ignore_errors=True)  # don't keep a founder's files
         for k in DEFAULTS:
             del S[k]
         st.rerun()
     st.divider()
-    if live_locked():
+    if is_upload():
+        S.replay = False  # a founder's own documents are always analysed live
+        st.caption("Your data room is analysed live by the AI.")
+    elif live_locked():
         S.replay = True  # public visitors replay recorded responses: no API spend
         with st.expander("Presenter"):
             code = st.text_input("Presenter code", type="password", key="presenter_code")
@@ -141,10 +169,11 @@ with st.sidebar:
                                   "time, even offline. Off: the AI answers live (needed for answers you type "
                                   "or speak yourself).")
     set_replay(S.replay)  # per session (this thread), read by llm.call_json on every call
+    set_cache_dir(UPLOAD_CACHE if is_upload() else None)  # same: per session
     st.caption(ui.SIMULATED)
 
 inv = load_investor(S.investor_id)
-st.markdown(ui.banner(VERSION_LABEL[S.version] if S.step else None, inv.name if S.step else None),
+st.markdown(ui.banner(S.startup, VERSION_LABEL[S.version] if S.step else None, inv.name if S.step else None),
             unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
@@ -197,44 +226,101 @@ if S.step == 0:
                      f'<div style="margin-top:.5rem">{q}</div></div>', unsafe_allow_html=True)
 
     st.write("")
-    st.markdown(f'<div class="pc-intro">Demo: <b>TerraVolt</b>, a fictional solar startup from Sousse, '
-                f'with its data room <b>{VERSION_LABEL[S.version].lower()}</b>, pitching to the '
-                f'<b>{escape(inv.name)}</b>.</div>', unsafe_allow_html=True)
-    if st.button("Start the demo →", type="primary"):
-        reset_rooms()
-        go(1)
 
-    with st.expander("Change the investor or the data room"):
-        left, right = st.columns([1, 2], gap="large")
-        with left:
-            st.markdown("**Data room**")
-            version = st.radio("Data room", ["v1", "v2"], format_func=VERSION_LABEL.get,
-                               captions=[VERSION_HELP["v1"], VERSION_HELP["v2"]],
-                               index=["v1", "v2"].index(S.version), label_visibility="collapsed")
-            if version != S.version:
-                S.version = version
-                reset_rooms()
-                st.rerun()
-            st.caption("Files: " + ", ".join(list_files(dataroom_folder(S.version))))
-        with right:
-            st.markdown("**Investor**")
-            cols = st.columns(3)
-            for col, inv_id in zip(cols, INVESTOR_IDS):
-                i = load_investor(inv_id)
-                ticket = dict(i.sections()).get("Ticket and stage", "")
-                with col:
-                    selected = inv_id == S.investor_id
-                    with st.container(border=True):
-                        st.markdown(f"**{i.name}**")
-                        st.caption(ticket.split(".")[0] + ".")
-                        st.caption("Cares most about: " + ", ".join(
-                            c.name for c in sorted(i.rubric.criteria, key=lambda c: -c.weight)[:2]))
-                        if st.button("Selected" if selected else "Choose", key=f"inv_{inv_id}",
-                                     type="primary" if selected else "secondary", width="stretch"):
-                            if not selected:
-                                S.investor_id = inv_id
-                                reset_rooms()
-                            st.rerun()
+    def investor_picker():
+        for col, inv_id in zip(st.columns(3), INVESTOR_IDS):
+            i = load_investor(inv_id)
+            ticket = dict(i.sections()).get("Ticket and stage", "")
+            with col:
+                selected = inv_id == S.investor_id
+                with st.container(border=True):
+                    st.markdown(f"**{i.name}**")
+                    st.caption(ticket.split(".")[0] + ".")
+                    st.caption("Cares most about: " + ", ".join(
+                        c.name for c in sorted(i.rubric.criteria, key=lambda c: -c.weight)[:2]))
+                    if st.button("Selected" if selected else "Choose", key=f"inv_{inv_id}",
+                                 type="primary" if selected else "secondary", width="stretch"):
+                        if not selected:
+                            S.investor_id = inv_id
+                            reset_rooms()
+                        st.rerun()
+
+    def upload_panel(version: str):
+        """Upload a data room (v1: as it is, v2: after the founder's fixes) and run it live."""
+        if version == "v1":
+            name = st.text_input("Startup name", value=S.startup if is_upload() else "",
+                                 placeholder="e.g. Qamar Hydro", max_chars=60)
+        else:
+            name = S.startup
+        files = st.file_uploader("Data room files (PDF or Excel)", type=["pdf", "xlsx"],
+                                 accept_multiple_files=True, key=f"up_{version}")
+        chosen = []
+        options = list(uploads.DOC_TYPES)
+        for f in files or []:
+            t = st.selectbox(f"What is **{f.name}**?", options,
+                             index=options.index(uploads.guess_doc_type(f.name)),
+                             format_func=lambda k: uploads.DOC_TYPES[k][0], key=f"type_{version}_{f.file_id}")
+            chosen.append((f, t))
+        issues = uploads.problems([(f.name, f.size, t) for f, t in chosen])
+        if not name.strip():
+            issues.insert(0, "Give your startup a name.")
+        if files and issues:
+            st.warning("\n".join(f"- {p}" for p in issues))
+        with st.expander("What the Analyst expects in each file"):
+            st.markdown(
+                "- **Pitch deck** (PDF, required): figures such as revenue, the amount raised and the "
+                "technology readiness are read from it.\n"
+                "- **Financial model** (Excel): on the first sheet, a header row with the years "
+                "(2025, 2026…) and a row labelled **Total revenue**.\n"
+                "- **Technical report or test results** (PDF): compared with the deck's claims.\n"
+                "- **Use of funds** (Excel): on the first sheet, one line per use: label in column A, "
+                "amount in column B, milestone in column C.\n"
+                "- **Cap table** (PDF or Excel).\n\n"
+                "A missing document is a red flag, as it would be for an investor. Your files are kept "
+                "only for this session and deleted when you press **Start over**.")
+        label = "Analyse my data room →" if version == "v1" else "Analyse the fixed version →"
+        if st.button(label, type="primary", disabled=bool(issues), key=f"run_{version}"):
+            dest = UPLOADS / S.session_id / version
+            uploads.save_dataroom([(f.name, f.getvalue(), t) for f, t in chosen], dest)
+            if version == "v1":  # a new startup: forget the previous upload's runs
+                S.runs = {k: r for k, r in S.runs.items() if not k.startswith("upload|")}
+                S.upload_dirs = {}
+            S.source, S.startup, S.version, S.await_fixed = "upload", name.strip(), version, False
+            S.upload_dirs[version] = str(dest)
+            reset_rooms()
+            go(1)
+
+    if S.await_fixed:
+        st.markdown(f"### Upload the fixed version of {escape(S.startup)}")
+        st.caption(f"Same investor ({inv.name}), same criteria. Upload the whole data room again, "
+                   "with your fixes, and every room runs again so you can compare.")
+        upload_panel("v2")
+        if st.button("Cancel"):
+            S.await_fixed = False
+            st.rerun()
+        st.stop()
+
+    st.markdown("### 1 · Choose the investor")
+    investor_picker()
+    st.markdown("### 2 · Choose the startup")
+    left, right = st.columns([3, 2], gap="large")
+    with left, st.container(border=True):
+        st.markdown("#### Your own startup")
+        st.caption("Upload your data room. The AI reads it live, and you answer the Associate yourself, "
+                   "by typing or speaking.")
+        upload_panel("v1")
+    with right, st.container(border=True):
+        st.markdown("#### Or see an example")
+        st.markdown("**TerraVolt**, a fictional solar startup from Sousse, with five problems an investor "
+                    "would catch. Recorded, so it runs instantly.")
+        version = st.radio("Data room", ["v1", "v2"], format_func=VERSION_LABEL.get,
+                           captions=[VERSION_HELP["v1"], VERSION_HELP["v2"]],
+                           index=["v1", "v2"].index(S.version), key="example_version")
+        st.caption("Files: " + ", ".join(list_files(dataroom_folder(version))))
+        if st.button("Start the TerraVolt example →", type="secondary" if is_upload() else "primary"):
+            S.source, S.startup, S.version = "example", "TerraVolt", version
+            reset_rooms()
+            go(1)
 
 # ---------------------------------------------------------------------------
 # 1. Analyst
@@ -242,7 +328,7 @@ if S.step == 0:
 elif S.step == 1:
     if S.analyst is None:
         S.analyst = llm_guard("The Analyst is reading every page of the data room…",
-                              run_analyst, dataroom_folder(S.version))
+                              run_analyst, folder(S.version))
     a = S.analyst
     st.markdown("## 1 · The Analyst's room")
     st.markdown('<div class="pc-intro"><b>What this room checks:</b> do the deck, the financial model and '
@@ -255,6 +341,10 @@ elif S.step == 1:
     m[2].metric("Red flags", len(a.findings))
     m[3].metric("Serious", sum(f.severity == "high" for f in a.findings))
 
+    unchecked = uploads.unreadable_checks(folder(S.version), a.files) if is_upload() else []
+    if unchecked:
+        st.info("**Not checked**, because a spreadsheet isn't in the layout the Analyst reads:\n"
+                + "\n".join(f"- {u}" for u in unchecked))
     if not a.findings:
         st.success("No red flags: every claim checked is backed by the documents.")
     for f in a.findings:
@@ -312,19 +402,20 @@ elif S.step == 2:
     if not S.interview_over:
         given = [t.text for t in S.transcript if t.role == "founder"]
         c1, c2, c3 = st.columns(3)
-        if c1.button("Use the demo answer", width="stretch"):
-            answer(answer_for(S.version, S.transcript[-1].topic, given))
-            st.rerun()
-        if c2.button("Auto-complete with demo answers", width="stretch"):
-            while not S.interview_over:
-                given = [t.text for t in S.transcript if t.role == "founder"]
+        if not is_upload():  # recorded founder answers exist for the TerraVolt example only
+            if c1.button("Use the demo answer", width="stretch"):
                 answer(answer_for(S.version, S.transcript[-1].topic, given))
-            st.rerun()
+                st.rerun()
+            if c2.button("Auto-complete with demo answers", width="stretch"):
+                while not S.interview_over:
+                    given = [t.text for t in S.transcript if t.role == "founder"]
+                    answer(answer_for(S.version, S.transcript[-1].topic, given))
+                st.rerun()
         if c3.button("End the interview", width="stretch",
                      disabled=not any(t.role == "founder" for t in S.transcript)):
             S.interview_over = True
             st.rerun()
-        if live_locked():
+        if not interactive():
             st.caption("This public demo replays the recorded founder answers. "
                        "Answering in your own words is enabled in the live presentation.")
         elif voice_ready():
@@ -336,7 +427,8 @@ elif S.step == 2:
                 if S.get("voice_digest") != digest:  # transcribe each recording once, not on every rerun
                     try:
                         with st.spinner("Transcribing…"):
-                            S.voice_text = voice.transcribe(data)
+                            S.voice_text = (voice.transcribe(data, voice.generic_vocabulary(S.startup))
+                                            if is_upload() else voice.transcribe(data))
                     except Exception as e:  # noqa: BLE001
                         S.voice_text = ""
                         st.warning(f"Couldn't read that recording ({e}). Try again or type your answer.")
@@ -353,7 +445,7 @@ elif S.step == 2:
                     st.caption("No speech heard in that recording. Try again, closer to the mic.")
             if replay_mode():
                 st.caption(f"Spoken and typed answers are answered live: turn off **{REPLAY_TOGGLE}** first.")
-        typed = None if live_locked() else st.chat_input("Answer as the founder…")
+        typed = st.chat_input("Answer as the founder…") if interactive() else None
         if typed:
             answer(typed)
             st.rerun()
@@ -379,7 +471,7 @@ elif S.step == 3:
         # built from plain dicts so it survives Streamlit reloading the pitchence modules
         S.runs[key] = RunResult.model_validate({
             "version": S.version, "investor_id": S.investor_id,
-            "folder": str(dataroom_folder(S.version)), "analyst": a.model_dump(),
+            "folder": str(folder(S.version)), "analyst": a.model_dump(),
             "transcript": [t.model_dump() for t in S.transcript], "partner": S.partner.model_dump()})
         S.scroll_top = True  # this rerun can cut off the first render's scroll, so scroll again
         st.rerun()  # redraw the stepper above, so Before / After unlocks as soon as both runs exist
@@ -403,7 +495,8 @@ elif S.step == 3:
             f"<li>{escape(c.lstrip('0123456789. -'))}</li>" for c in p.conditions_for_reconsideration) + "</ol>"
         st.markdown(
             f'<div class="pc-memo"><div class="pc-label">Investment committee memo · {escape(inv.name)}</div>'
-            f'<h2 style="margin:.2rem 0">TerraVolt <span style="font-weight:400">· fictional startup</span></h2>'
+            f'<h2 style="margin:.2rem 0">{escape(S.startup)}'
+            f'{"" if is_upload() else " <span style=\"font-weight:400\">· fictional startup</span>"}</h2>'
             f'<div>{ui.pill(label, ui.TEAL if p.verdict == "Invest" else ui.AMBER if p.verdict == "Hold" else ui.RED)}'
             f' <span class="pc-note">Data room {VERSION_LABEL[S.version].lower()}</span></div>'
             f'<h3>Investment thesis alignment</h3><div>{escape(p.thesis_alignment)}</div>'
@@ -417,13 +510,20 @@ elif S.step == 3:
     st.write("")
 
     if S.version == "v1":
-        st.info("The founder fixed what the Analyst found. Run the same rooms again on the fixed data room, "
+        st.info("Fix what the Analyst and the Associate found, then upload the fixed data room: every room "
+                "runs again with the same investor and criteria, so you can see what changed."
+                if is_upload() else
+                "The founder fixed what the Analyst found. Run the same rooms again on the fixed data room, "
                 "with the same investor and the same criteria, and see what changes.")
     b, n = st.columns([1, 5])
     with b:
         back_button()
     with n:
-        if S.version == "v1":
+        if S.version == "v1" and is_upload():
+            if st.button("Next: upload the fixed version →", type="primary"):
+                S.await_fixed = True
+                go(0)
+        elif S.version == "v1":
             if st.button("Next: re-run with the fixes →", type="primary"):
                 S.version = "v2"
                 reset_rooms()

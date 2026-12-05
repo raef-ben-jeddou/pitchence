@@ -25,6 +25,7 @@ html, body, [class*="css"], .stMarkdown, .stButton button, input, textarea {{
 .block-container {{ padding-top: 2.2rem; max-width: 1150px; }}
 h1, h2, h3 {{ color: {NAVY}; letter-spacing: -0.01em; }}
 .stButton button[kind="primary"] {{ background: {TEAL}; border-color: {TEAL}; color: {CREAM}; }}
+.stButton button[kind="primary"]:disabled {{ opacity: .4; cursor: not-allowed; }}
 
 .pc-banner {{ background: {NAVY}; color: {CREAM}; border-radius: 12px; padding: .45rem 1rem;
   font-size: .82rem; display: flex; justify-content: space-between; margin-bottom: 1.2rem; }}
@@ -76,8 +77,8 @@ def pill(text: str, color: str) -> str:
     return f'<span class="pc-pill" style="background:{color}">{escape(text)}</span>'
 
 
-def banner(version_label: str | None, investor_name: str | None) -> str:
-    ctx = " · ".join(x for x in [f"TerraVolt, {version_label.lower()}" if version_label else None,
+def banner(startup: str, version_label: str | None, investor_name: str | None) -> str:
+    ctx = " · ".join(x for x in [f"{startup}, {version_label.lower()}" if version_label else None,
                                  investor_name] if x)
     return f'<div class="pc-banner"><span><b>●</b> {escape(SIMULATED)}</span><span>{escape(ctx)}</span></div>'
 

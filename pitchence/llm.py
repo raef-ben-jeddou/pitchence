@@ -51,6 +51,17 @@ def set_replay(flag: bool | None) -> None:
     _local.replay = flag
 
 
+def set_cache_dir(path: Path | None) -> None:
+    """Per-thread place to record responses. The app points uploaded data rooms at a folder
+    outside cache/llm, so a founder's documents never mix with the committed demo recordings.
+    None = the default CACHE_DIR."""
+    _local.cache_dir = path
+
+
+def _cache_dir() -> Path:
+    return getattr(_local, "cache_dir", None) or CACHE_DIR
+
+
 def replay_mode() -> bool:
     flag = getattr(_local, "replay", None)
     if flag is not None:
@@ -70,7 +81,8 @@ def call_json(system: str, user: str, schema: type[T], *, use_cache: bool = True
               effort: str = "medium", max_tokens: int = 16000) -> T:
     """Call the model and return a validated `schema` instance."""
     key = _key(system, user, schema)
-    path = CACHE_DIR / f"{key}.json"
+    cache_dir = _cache_dir()
+    path = cache_dir / f"{key}.json"
 
     if replay_mode():  # offline: never touch the network
         if path.exists():
@@ -102,7 +114,7 @@ def call_json(system: str, user: str, schema: type[T], *, use_cache: bool = True
         except (ValidationError, LLMError) as e:
             last_err = e
             continue
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cache_dir.mkdir(parents=True, exist_ok=True)
         path.write_text(result.model_dump_json(indent=2), encoding="utf-8")
         return result
     raise LLMError(f"LLM call failed for {schema.__name__}: {last_err}")

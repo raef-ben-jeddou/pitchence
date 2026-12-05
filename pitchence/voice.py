@@ -62,8 +62,14 @@ def _wav_to_float32(data: bytes):
     return audio.astype(np.float32)
 
 
-def transcribe(wav_bytes: bytes) -> str:
+def generic_vocabulary(startup: str) -> str:
+    """Prompt for a founder's own startup, whose jargon isn't known in advance."""
+    return (f"Founder answering an investor about {startup}. Terms: revenue, pilot, customers, "
+            "letters of intent, use of funds, cap table, pre-seed, seed, runway, TRL, €, TND.")
+
+
+def transcribe(wav_bytes: bytes, vocabulary: str = VOCABULARY) -> str:
     """WAV bytes -> text. Raises on unreadable audio; returns '' if no speech was heard."""
     segments, _ = _model().transcribe(_wav_to_float32(wav_bytes), beam_size=5, vad_filter=True,
-                                      initial_prompt=VOCABULARY)
+                                      initial_prompt=vocabulary)
     return " ".join(s.text.strip() for s in segments).strip()

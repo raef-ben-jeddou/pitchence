@@ -147,6 +147,8 @@ def check_raise_vs_use_of_funds(claims: list[Claim], folder: Path, files: list[s
         return []
     asked = parse_money(raise_claim.value)
     total, ref, quote, _ = use_of_funds_total(Path(folder) / uof)
+    if not total:  # no amounts read: the layout isn't the expected one, so this can't be checked
+        return []
     if asked is None or not _differs(asked, total):
         return []
     gap = asked - total
@@ -181,6 +183,12 @@ def check_required_docs(files: list[str]) -> list[Finding]:
 
 
 def run_rules(claims: list[Claim], folder: Path, files: list[str]) -> list[Finding]:
-    return (check_revenue(claims, folder, files)
-            + check_raise_vs_use_of_funds(claims, folder, files)
-            + check_required_docs(files))
+    out = []
+    for check in (check_revenue, check_raise_vs_use_of_funds):
+        try:
+            out += check(claims, folder, files)
+        except (ValueError, IndexError, TypeError, KeyError, OSError):
+            # a founder's spreadsheet in another layout: skip the check rather than fail the room
+            # (uploads.unreadable_checks tells the founder which checks didn't run)
+            pass
+    return out + check_required_docs(files)
