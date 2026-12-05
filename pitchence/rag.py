@@ -8,7 +8,9 @@ The demo must never break because of RAG.
 from __future__ import annotations
 
 import logging
+import os
 import re
+import threading
 from pathlib import Path
 
 from .investors import INVESTOR_IDS, load_investor
@@ -19,6 +21,12 @@ EMBED_MODEL = "all-MiniLM-L6-v2"
 
 _collection = None
 _backend = "unset"  # "chroma" | "keyword"
+_lock = threading.Lock()
+
+
+def _model_cached() -> bool:
+    hub = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub"
+    return any(hub.glob(f"models--sentence-transformers--{EMBED_MODEL}"))
 
 
 def _chunks(investor_id: str) -> list[tuple[str, str]]:
@@ -50,13 +58,22 @@ def backend() -> str:
 
 def _ensure():
     global _backend
-    if _backend != "unset":
-        return
-    try:
-        _init_chroma()
-    except Exception as e:  # noqa: BLE001 - any failure -> keyword fallback
-        log.warning("RAG: Chroma unavailable (%s); using keyword fallback", e)
-        _backend = "keyword"
+    with _lock:  # the background warm-up and a first query must not both initialise
+        if _backend != "unset":
+            return
+        if _model_cached():
+            # model already on disk: skip the Hugging Face network check (faster, works offline)
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        try:
+            _init_chroma()
+        except Exception as e:  # noqa: BLE001 - any failure -> keyword fallback
+            log.warning("RAG: Chroma unavailable (%s); using keyword fallback", e)
+            _backend = "keyword"
+
+
+def warm_async() -> None:
+    """Start loading the embedding model in the background so the UI is not blocked."""
+    threading.Thread(target=_ensure, name="rag-warmup", daemon=True).start()
 
 
 def _keyword(investor_id: str, query: str, k: int) -> list[str]:
