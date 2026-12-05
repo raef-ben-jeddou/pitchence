@@ -6,6 +6,12 @@
       "runtimeExecutable": "C:\\Pitchence_PoC\\.venv\\Scripts\\python.exe",
       "runtimeArgs": ["-m", "streamlit", "run", "app.py", "--server.port", "8501", "--server.headless", "true"],
       "port": 8501
+    },
+    {
+      "name": "pitchence-no-key",
+      "runtimeExecutable": "cmd.exe",
+      "runtimeArgs": ["/c", "set ANTHROPIC_API_KEY=invalid-offline-test&& C:\\Pitchence_PoC\\.venv\\Scripts\\python.exe -m streamlit run app.py --server.port 8502 --server.headless true"],
+      "port": 8502
     }
   ]
 }

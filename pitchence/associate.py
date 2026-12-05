@@ -91,7 +91,11 @@ def record_answer(investor_id: str, findings: list[Finding], transcript: list[Tu
     """Append the founder's answer (with its assessment) and the next question. Returns the
     next question, or None when the interview is over. Mutates `transcript`."""
     transcript.append(Turn(role="founder", text=answer))
-    quality, note, nxt = next_turn(investor_id, findings, transcript, use_cache)
+    try:
+        quality, note, nxt = next_turn(investor_id, findings, transcript, use_cache)
+    except Exception:
+        transcript.pop()  # leave the transcript as it was, so a retry sends the same prompt
+        raise
     transcript[-1].quality, transcript[-1].note = quality, note
     if nxt:
         transcript.append(nxt)

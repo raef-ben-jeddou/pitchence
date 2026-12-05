@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import os
 from html import escape
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from pitchence.associate import first_question, record_answer
 from pitchence.compare import compare
 from pitchence.demo import answer_for
 from pitchence.investors import INVESTOR_IDS, load_investor
-from pitchence.llm import LLMError
+from pitchence.llm import LLMError, replay_mode
 from pitchence.parsing import list_files
 from pitchence.partner import run_partner
 from pitchence.pipeline import RunResult, dataroom_folder
@@ -37,7 +38,8 @@ st.markdown(ui.CSS, unsafe_allow_html=True)
 # State
 # ---------------------------------------------------------------------------
 DEFAULTS = {"step": 0, "version": "v1", "investor_id": "eu_climate_fund", "analyst": None,
-            "transcript": [], "interview_over": False, "partner": None, "runs": {}}
+            "transcript": [], "interview_over": False, "partner": None, "runs": {},
+            "replay": True}
 for k, v in DEFAULTS.items():
     st.session_state.setdefault(k, v if not isinstance(v, (dict, list)) else type(v)())
 S = st.session_state
@@ -62,7 +64,11 @@ def llm_guard(label: str, fn, *args, **kwargs):
         with st.spinner(label):
             return fn(*args, **kwargs)
     except (LLMError, anthropic.APIError) as e:
-        st.error(f"The AI step failed: {e}. Try again, or replay cached results.")
+        if replay_mode():
+            st.warning("This step isn't in the cached results (cached runs cover the demo answers only). "
+                       "Use the demo answer, or turn off **Use cached results** in the sidebar to ask the AI live.")
+        else:
+            st.error(f"The AI step failed: {e}. Try again, or turn on **Use cached results** in the sidebar.")
         st.stop()
 
 
@@ -92,6 +98,10 @@ with st.sidebar:
                      width="stretch"):
             go(i)
     st.divider()
+    S.replay = st.toggle("Use cached results", value=S.replay,
+                         help="Replay recorded AI responses: instant, identical every time, works offline. "
+                              "Turn off to call the AI live (needed for answers you type yourself).")
+    os.environ["PITCHENCE_REPLAY"] = "1" if S.replay else "0"  # read by llm.call_json on every call
     st.caption(f"Data room: **{S.version}**  \nInvestor: **{load_investor(S.investor_id).name}**")
     if st.button("Start over", width="stretch"):
         for k in DEFAULTS:
