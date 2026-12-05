@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import getpass
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -35,8 +36,12 @@ def tracked_files() -> list[str]:
     return [f for f in out.splitlines() if f and not f.startswith(SKIP_PREFIXES)]
 
 
+# A real key: "sk-ant-" then 20+ key characters (this pattern's own text doesn't match itself).
+KEY_PATTERN = re.compile(rb"sk-ant-[A-Za-z0-9_\-]{20,}")
+
+
 def check_no_keys(paths: list[Path]) -> None:
-    leaks = [p for p in paths if b"sk-ant" in p.read_bytes()]
+    leaks = [p for p in paths if KEY_PATTERN.search(p.read_bytes())]
     if leaks:
         sys.exit(f"Refusing to upload: an Anthropic key pattern was found in {leaks}")
 
