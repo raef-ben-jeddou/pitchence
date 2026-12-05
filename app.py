@@ -12,9 +12,11 @@ from pathlib import Path
 
 import anthropic
 import streamlit as st
+import streamlit.components.v1 as components
 from PIL import Image
 
 from pitchence import rag
+from pitchence.advice import advice_for
 from pitchence.analyst import run_analyst
 from pitchence.associate import first_question, record_answer
 from pitchence.compare import compare
@@ -29,9 +31,11 @@ from pitchence import ui, voice
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
-PAGES = ["Setup", "Analyst", "Associate", "Partner", "Before / After"]
-ROOMS = ["Analyst", "Associate", "Partner"]
-VERSION_LABEL = {"v1": "v1 · as submitted", "v2": "v2 · after the founder's fixes"}
+PAGES = ["Start", "Analyst", "Associate", "Partner & Committee", "Before / After"]
+VERSION_LABEL = {"v1": "Before fixes", "v2": "After fixes"}
+VERSION_HELP = {"v1": "The data room as the founder first sent it, with five problems an investor would catch.",
+                "v2": "The same data room after the founder fixed what the Analyst found."}
+REPLAY_TOGGLE = "Replay the recorded demo"
 
 st.set_page_config(page_title="Pitchence", page_icon=Image.open(ASSETS / "icon.png"), layout="wide")
 st.markdown(ui.CSS, unsafe_allow_html=True)
@@ -49,7 +53,17 @@ S = st.session_state
 
 def go(step: int):
     S.step = step
+    S.scroll_top = True  # Streamlit keeps the scroll position across reruns; a new room starts at the top
     st.rerun()
+
+
+def scroll_to_top_if_needed():
+    if S.pop("scroll_top", False):
+        # components run in a same-origin iframe, so they can reach the app page itself
+        components.html("<script>const d = window.parent.document;"
+                        "for (const el of d.querySelectorAll('[data-testid=\"stMain\"], section.main, "
+                        "[data-testid=\"stAppViewContainer\"]')) el.scrollTo(0, 0);"
+                        "window.parent.scrollTo(0, 0);</script>", height=0)
 
 
 def reset_rooms():
@@ -76,13 +90,13 @@ def llm_guard(label: str, fn, *args, **kwargs):
             return fn(*args, **kwargs)
     except (LLMError, anthropic.APIError) as e:
         if replay_mode():
-            st.warning("This step isn't in the cached results (cached runs cover the demo answers only). "
+            st.warning("This step isn't in the recorded demo (it covers the demo answers only). "
                        "Use the demo answer" + (". Live answers are reserved for the presenter in this public "
                                                 "demo." if live_locked() else
-                                                ", or turn off **Use cached results** in the sidebar to ask "
+                                                f", or turn off **{REPLAY_TOGGLE}** in the sidebar to ask "
                                                 "the AI live."))
         else:
-            st.error(f"The AI step failed: {e}. Try again, or turn on **Use cached results** in the sidebar.")
+            st.error(f"The AI step failed: {e}. Try again, or turn on **{REPLAY_TOGGLE}** in the sidebar.")
         st.stop()
 
 
@@ -105,17 +119,12 @@ def voice_ready() -> bool:
 with st.sidebar:
     st.image(str(ASSETS / "logo_dark.png"), width="stretch")
     st.caption("The room you walk into before the real one.")
-    done = {i for i, ok in enumerate([S.analyst is not None,
-                                      S.interview_over, S.partner is not None]) if ok}
-    current = S.step - 1 if 1 <= S.step <= 3 else -1
-    st.markdown(ui.door_stepper(ROOMS, current, done), unsafe_allow_html=True)
-
-    reachable = [True, S.analyst is not None, S.analyst is not None, S.interview_over,
-                 run_key("v1", S.investor_id) in S.runs and run_key("v2", S.investor_id) in S.runs]
-    for i, name in enumerate(PAGES):
-        if st.button(("▸ " if i == S.step else "") + name, key=f"nav{i}", disabled=not reachable[i],
-                     width="stretch"):
-            go(i)
+    st.markdown(f"**Startup:** TerraVolt (fictional)  \n**Data room:** {VERSION_LABEL[S.version]}  \n"
+                f"**Investor:** {load_investor(S.investor_id).name}")
+    if st.button("Start over", width="stretch"):
+        for k in DEFAULTS:
+            del S[k]
+        st.rerun()
     st.divider()
     if live_locked():
         S.replay = True  # public visitors replay recorded responses: no API spend
@@ -127,64 +136,105 @@ with st.sidebar:
             elif code:
                 st.caption("Wrong code.")
     else:
-        S.replay = st.toggle("Use cached results", value=S.replay,
-                             help="Replay recorded AI responses: instant, identical every time, works "
-                                  "offline. Turn off to call the AI live (needed for answers you type yourself).")
+        S.replay = st.toggle(REPLAY_TOGGLE, value=S.replay,
+                             help="On: the AI's recorded responses are replayed, instant and identical every "
+                                  "time, even offline. Off: the AI answers live (needed for answers you type "
+                                  "or speak yourself).")
     set_replay(S.replay)  # per session (this thread), read by llm.call_json on every call
-    st.caption(f"Data room: **{S.version}**  \nInvestor: **{load_investor(S.investor_id).name}**")
-    if st.button("Start over", width="stretch"):
-        for k in DEFAULTS:
-            del S[k]
-        st.rerun()
     st.caption(ui.SIMULATED)
 
 inv = load_investor(S.investor_id)
-st.markdown(ui.banner(S.version if S.step else None, inv.name if S.step else None), unsafe_allow_html=True)
+st.markdown(ui.banner(VERSION_LABEL[S.version] if S.step else None, inv.name if S.step else None),
+            unsafe_allow_html=True)
+
+# ---------------------------------------------------------------------------
+# Top stepper: one room per screen. A step that can't be opened yet says why.
+# ---------------------------------------------------------------------------
+both_runs = run_key("v1", S.investor_id) in S.runs and run_key("v2", S.investor_id) in S.runs
+done = [S.step > 0, S.analyst is not None, S.interview_over, S.partner is not None, both_runs]
+locked_why = [None,
+              None if S.analyst is not None else "Press Start first.",
+              None if S.analyst is not None else "Open the Analyst's room first.",
+              None if S.interview_over else "Finish the Associate's interview first.",
+              None if both_runs else "Run the rooms before and after fixes, with the same investor, first."]
+for i, col in enumerate(st.columns([0.8, 1, 1, 1.45, 1.1])):
+    with col:
+        state = "current" if i == S.step else "done" if done[i] else "todo"
+        if i:  # Start has no door
+            st.markdown(ui.step_door(state), unsafe_allow_html=True)
+        else:
+            st.markdown('<div style="height:44px"></div>', unsafe_allow_html=True)
+        if st.button(f"{i}. {PAGES[i]}" if i else PAGES[i], key=f"nav{i}", width="stretch",
+                     type="primary" if i == S.step else "secondary",
+                     disabled=locked_why[i] is not None, help=locked_why[i]):
+            go(i)
+
+
+scroll_to_top_if_needed()
+
+
+def back_button():
+    if st.button("← Back", key="back"):
+        go(S.step - 1)
 
 # ---------------------------------------------------------------------------
 # 0. Setup
 # ---------------------------------------------------------------------------
 if S.step == 0:
-    st.image(str(ASSETS / "logo_light.png"), width=330)
-    st.markdown("## Stress-test your startup before investors do.")
-    st.markdown("Pitchence reads your data room like an investor would, challenges you in a simulated "
-                "due-diligence meeting, then scores the investment case on the investor's own rubric.")
+    st.markdown("## Investors decide in four rooms. Most founders practise only one.")
+    st.markdown("Your pitch is one check out of several before a fund says yes. Pitchence walks your "
+                "startup through the rooms where the deal is really decided, so you find the problems "
+                "before an investor does.")
 
-    left, right = st.columns([1, 2], gap="large")
-    with left:
-        st.markdown("#### 1 · Data room")
-        version = st.radio("Data room", ["v1", "v2"], format_func=VERSION_LABEL.get,
-                           index=["v1", "v2"].index(S.version), label_visibility="collapsed")
-        if version != S.version:
-            S.version = version
-            reset_rooms()
-        st.markdown("**TerraVolt** · fictional perovskite-silicon tandem solar startup, Sousse")
-        for f in list_files(dataroom_folder(S.version)):
-            st.markdown(f"📄 `{f}`")
-    with right:
-        st.markdown("#### 2 · Investor")
-        cols = st.columns(3)
-        for col, inv_id in zip(cols, INVESTOR_IDS):
-            i = load_investor(inv_id)
-            ticket = dict(i.sections()).get("Ticket and stage", "")
-            with col:
-                selected = inv_id == S.investor_id
-                with st.container(border=True):
-                    st.markdown(f"**{i.name}**")
-                    st.caption(ticket.split(".")[0] + ".")
-                    st.caption("Weighs most: " + ", ".join(
-                        c.name for c in sorted(i.rubric.criteria, key=lambda c: -c.weight)[:2]))
-                    if st.button("Selected" if selected else "Choose", key=f"inv_{inv_id}",
-                                 type="primary" if selected else "secondary", width="stretch"):
-                        if not selected:
-                            S.investor_id = inv_id
-                            reset_rooms()
-                        st.rerun()
+    rooms = [("1 · The Analyst", "checks your numbers and documents",
+              "Do the deck, the financial model and the reports say the same thing?"),
+             ("2 · The Associate", "asks the hardest questions",
+              "Can the founder answer with evidence, or only with promises?"),
+             ("3 · The Partner & Committee", "decide",
+              "Does the case fit this investor? Scored on their own rubric.")]
+    for col, (name, what, q) in zip(st.columns(3), rooms):
+        col.markdown(f'<div class="pc-room"><b>{name}</b><div class="pc-note">{what}</div>'
+                     f'<div style="margin-top:.5rem">{q}</div></div>', unsafe_allow_html=True)
 
     st.write("")
-    if st.button("Enter the Analyst's room →", type="primary"):
+    st.markdown(f'<div class="pc-intro">Demo: <b>TerraVolt</b>, a fictional solar startup from Sousse, '
+                f'with its data room <b>{VERSION_LABEL[S.version].lower()}</b>, pitching to the '
+                f'<b>{escape(inv.name)}</b>.</div>', unsafe_allow_html=True)
+    if st.button("Start the demo →", type="primary"):
         reset_rooms()
         go(1)
+
+    with st.expander("Change the investor or the data room"):
+        left, right = st.columns([1, 2], gap="large")
+        with left:
+            st.markdown("**Data room**")
+            version = st.radio("Data room", ["v1", "v2"], format_func=VERSION_LABEL.get,
+                               captions=[VERSION_HELP["v1"], VERSION_HELP["v2"]],
+                               index=["v1", "v2"].index(S.version), label_visibility="collapsed")
+            if version != S.version:
+                S.version = version
+                reset_rooms()
+                st.rerun()
+            st.caption("Files: " + ", ".join(list_files(dataroom_folder(S.version))))
+        with right:
+            st.markdown("**Investor**")
+            cols = st.columns(3)
+            for col, inv_id in zip(cols, INVESTOR_IDS):
+                i = load_investor(inv_id)
+                ticket = dict(i.sections()).get("Ticket and stage", "")
+                with col:
+                    selected = inv_id == S.investor_id
+                    with st.container(border=True):
+                        st.markdown(f"**{i.name}**")
+                        st.caption(ticket.split(".")[0] + ".")
+                        st.caption("Cares most about: " + ", ".join(
+                            c.name for c in sorted(i.rubric.criteria, key=lambda c: -c.weight)[:2]))
+                        if st.button("Selected" if selected else "Choose", key=f"inv_{inv_id}",
+                                     type="primary" if selected else "secondary", width="stretch"):
+                            if not selected:
+                                S.investor_id = inv_id
+                                reset_rooms()
+                            st.rerun()
 
 # ---------------------------------------------------------------------------
 # 1. Analyst
@@ -194,33 +244,38 @@ elif S.step == 1:
         S.analyst = llm_guard("The Analyst is reading every page of the data room…",
                               run_analyst, dataroom_folder(S.version))
     a = S.analyst
-    st.markdown("## The Analyst's room")
-    st.caption("Claims are pulled from every file, cross-checked with Python rules and checked against "
-               "the technical evidence. No source, no warning: a finding is shown only if every quote it "
-               "cites is found on the cited page.")
+    st.markdown("## 1 · The Analyst's room")
+    st.markdown('<div class="pc-intro"><b>What this room checks:</b> do the deck, the financial model and '
+                'the technical reports say the same thing, and is every claim backed by a document? '
+                'A red flag is shown only if every quote it cites is found on the page it names.</div>',
+                unsafe_allow_html=True)
     m = st.columns(4)
-    m[0].metric("Files reviewed", len(a.files))
-    m[1].metric("Claims extracted", len(a.claims))
-    m[2].metric("Findings", len(a.findings))
-    m[3].metric("High severity", sum(f.severity == "high" for f in a.findings))
+    m[0].metric("Documents read", len(a.files))
+    m[1].metric("Numbers and claims checked", len(a.claims))
+    m[2].metric("Red flags", len(a.findings))
+    m[3].metric("Serious", sum(f.severity == "high" for f in a.findings))
 
     if not a.findings:
-        st.success("No inconsistencies found: every claim checked is supported by the documents.")
+        st.success("No red flags: every claim checked is backed by the documents.")
     for f in a.findings:
-        st.markdown(ui.finding_card(f), unsafe_allow_html=True)
+        st.markdown(ui.finding_card(f, advice_for(f.flaw_id)), unsafe_allow_html=True)
 
-    with st.expander(f"Grounding validator · {len(a.dropped)} finding(s) dropped"):
+    with st.expander(f"Red flags the AI suggested but couldn't prove, so they're hidden ({len(a.dropped)})"):
         if a.dropped:
             for f, why in a.dropped:
                 st.markdown(f"- **{escape(f.title)}**: {escape(why)}")
         else:
-            st.write("None: every finding cited text that exists on its page.")
-    with st.expander("Claims extracted from the deck"):
+            st.write("None: every red flag quoted text that exists on its page.")
+    with st.expander("Every number and claim the Analyst checked"):
         for c in a.claims:
             st.markdown(f"- `{c.metric}` **{escape(c.value)}** · {c.doc} {c.ref}: “{escape(c.quote)}”")
 
-    if st.button("Enter the Associate's room →", type="primary"):
-        go(2)
+    b, n = st.columns([1, 5])
+    with b:
+        back_button()
+    with n:
+        if st.button("Next: the Associate's questions →", type="primary"):
+            go(2)
 
 # ---------------------------------------------------------------------------
 # 2. Associate
@@ -229,10 +284,12 @@ elif S.step == 2:
     a = S.analyst
     if not S.transcript:
         S.transcript = [first_question(a.findings)]
-    st.markdown("## The Associate's room")
-    st.caption(f"An associate at the {inv.name} questions you, one question at a time, using the "
-               "Analyst's findings and the investor's thesis. Answer as the founder.")
-    show_grades = st.toggle("Show the Associate's assessment of each answer", value=True)
+    st.markdown("## 2 · The Associate's room")
+    st.markdown(f'<div class="pc-intro"><b>What this room checks:</b> can the founder answer the hardest '
+                f'questions with evidence? An associate at the {escape(inv.name)} asks one question at a '
+                f'time, starting from the Analyst\'s red flags and the fund\'s priorities. '
+                f'You answer as the founder.</div>', unsafe_allow_html=True)
+    show_grades = st.toggle("Show how each answer landed", value=True)
 
     for t in S.transcript:
         if t.role == "associate":
@@ -295,14 +352,18 @@ elif S.step == 2:
                 elif S.get("voice_digest") == digest:
                     st.caption("No speech heard in that recording. Try again, closer to the mic.")
             if replay_mode():
-                st.caption("Spoken and typed answers are answered live: turn off **Use cached results** first.")
+                st.caption(f"Spoken and typed answers are answered live: turn off **{REPLAY_TOGGLE}** first.")
         typed = None if live_locked() else st.chat_input("Answer as the founder…")
         if typed:
             answer(typed)
             st.rerun()
     else:
-        st.success("Interview complete. The Partner will now review the case.")
-        if st.button("Enter the Partner's room →", type="primary"):
+        st.success("Interview complete. The Partner now takes the case to the investment committee.")
+    b, n = st.columns([1, 5])
+    with b:
+        back_button()
+    with n:
+        if S.interview_over and st.button("Next: the Partner & Committee's decision →", type="primary"):
             go(3)
 
 # ---------------------------------------------------------------------------
@@ -320,10 +381,15 @@ elif S.step == 3:
             "version": S.version, "investor_id": S.investor_id,
             "folder": str(dataroom_folder(S.version)), "analyst": a.model_dump(),
             "transcript": [t.model_dump() for t in S.transcript], "partner": S.partner.model_dump()})
+        S.scroll_top = True  # this rerun can cut off the first render's scroll, so scroll again
+        st.rerun()  # redraw the stepper above, so Before / After unlocks as soon as both runs exist
     p = S.partner
     label = VERDICT_LABELS.get(p.verdict or "", "-")
 
-    st.markdown("## The Partner's room")
+    st.markdown("## 3 · The Partner & Committee's room")
+    st.markdown(f'<div class="pc-intro"><b>What this room decides:</b> does the case fit the '
+                f'{escape(inv.name)}? The Partner writes the memo for the investment committee, and the '
+                f'case is scored on the fund\'s own criteria.</div>', unsafe_allow_html=True)
     left, right = st.columns([1, 2], gap="large")
     with left:
         st.markdown(ui.gauge(p.score, label), unsafe_allow_html=True)
@@ -339,28 +405,33 @@ elif S.step == 3:
             f'<div class="pc-memo"><div class="pc-label">Investment committee memo · {escape(inv.name)}</div>'
             f'<h2 style="margin:.2rem 0">TerraVolt <span style="font-weight:400">· fictional startup</span></h2>'
             f'<div>{ui.pill(label, ui.TEAL if p.verdict == "Invest" else ui.AMBER if p.verdict == "Hold" else ui.RED)}'
-            f' <span class="pc-note">Data room {S.version}</span></div>'
+            f' <span class="pc-note">Data room {VERSION_LABEL[S.version].lower()}</span></div>'
             f'<h3>Investment thesis alignment</h3><div>{escape(p.thesis_alignment)}</div>'
             f'<h3>Strengths</h3>{bullets(p.strengths)}'
             f'<h3>Principal concerns</h3>{bullets(p.principal_concerns)}'
             f'<h3>Conditions for reconsideration</h3>{conditions}'
             f'<div class="pc-footer">{escape(ui.MEMO_FOOTER)}</div></div>', unsafe_allow_html=True)
 
-    st.markdown("### Rubric")
+    st.markdown(f"### How the score was built: the {escape(inv.name)}'s criteria")
     st.markdown(ui.rubric_table(p.criteria), unsafe_allow_html=True)
     st.write("")
 
-    has_v1 = run_key("v1", S.investor_id) in S.runs
-    has_v2 = run_key("v2", S.investor_id) in S.runs
     if S.version == "v1":
-        st.info("The founder has fixed the data room. Load version 2, answer the TRL question again, "
-                "and re-run every room with the same rubric.")
-        if st.button("Fix and re-run with data room v2 →", type="primary"):
-            S.version = "v2"
-            reset_rooms()
-            go(1)
-    if has_v1 and has_v2 and st.button("See the before and after →", type="primary"):
-        go(4)
+        st.info("The founder fixed what the Analyst found. Run the same rooms again on the fixed data room, "
+                "with the same investor and the same criteria, and see what changes.")
+    b, n = st.columns([1, 5])
+    with b:
+        back_button()
+    with n:
+        if S.version == "v1":
+            if st.button("Next: re-run with the fixes →", type="primary"):
+                S.version = "v2"
+                reset_rooms()
+                go(1)
+        elif both_runs and st.button("Next: see the before and after →", type="primary"):
+            go(4)
+        elif not both_runs:
+            st.caption("To compare, go back to Start and run the data room before fixes with this investor.")
 
 # ---------------------------------------------------------------------------
 # 4. Before / After
@@ -370,27 +441,29 @@ elif S.step == 4:
     if not (r1 and r2):
         st.info("Run both data rooms with this investor first.")
         st.stop()
-    c = compare(r1, r2)
+    # rebuilt from plain dicts, like the stored runs: survives Streamlit reloading the pitchence modules
+    c = compare(*(RunResult.model_validate(r.model_dump()) for r in (r1, r2)))
 
-    st.markdown("## Before and after")
-    st.caption(f"Same investor ({inv.name}), same rubric, re-scored.")
+    st.markdown("## Before and after the fixes")
+    st.markdown(f'<div class="pc-intro">Same startup, same investor ({escape(inv.name)}), same criteria. '
+                f'Only the data room changed.</div>', unsafe_allow_html=True)
     g1, mid, g2 = st.columns([2, 1, 2])
     with g1:
-        st.markdown('<div style="text-align:center" class="pc-label">Before · v1</div>', unsafe_allow_html=True)
+        st.markdown('<div style="text-align:center" class="pc-label">Before fixes</div>', unsafe_allow_html=True)
         st.markdown(ui.gauge(c.score_before, c.verdict_label_before), unsafe_allow_html=True)
     with mid:
         st.markdown(f'<div style="text-align:center;margin-top:3.2rem;font-size:2.3rem;font-weight:700;'
                     f'color:{ui.TEAL}">+{c.score_after - c.score_before:g}</div>'
                     f'<div style="text-align:center" class="pc-note">points</div>', unsafe_allow_html=True)
     with g2:
-        st.markdown('<div style="text-align:center" class="pc-label">After · v2</div>', unsafe_allow_html=True)
+        st.markdown('<div style="text-align:center" class="pc-label">After fixes</div>', unsafe_allow_html=True)
         st.markdown(ui.gauge(c.score_after, c.verdict_label_after), unsafe_allow_html=True)
 
-    st.markdown("### Each criterion")
+    st.markdown("### Criterion by criterion")
     st.markdown(ui.delta_table(c.criteria), unsafe_allow_html=True)
 
     if c.answer:
-        st.markdown("### The live re-answer")
+        st.markdown("### The same question, answered again")
         st.caption(c.answer.question_before)
         b, af = st.columns(2)
         for col, cls, title, text, q, note in [

@@ -8,7 +8,7 @@ its built-in Streamlit option in favour of Docker). Free CPU hardware is enough.
 - **Visitors** always replay the recorded AI responses: the whole demo works and costs nothing.
   Typing or speaking an answer is hidden for them.
 - **You** open the sidebar's **Presenter** section and enter the presenter code. That unlocks the
-  "Use cached results" toggle *for your browser session only*, so you can answer live.
+  "Replay the recorded demo" toggle *for your browser session only*, so you can answer live.
 
 ## One-time setup (about 20 minutes, mostly the build)
 
@@ -55,5 +55,5 @@ the Space settings. Visitors can still replay the recorded demo without it.
   protection is already turned off in the Dockerfile for this reason (an accepted risk, explained
   there: nothing privileged relies on a cookie). If it still fails, add
   `"--server.enableCORS=false"` to the Dockerfile's CMD and redeploy.
-- **"This step isn't in the cached results":** the recorded responses cover the demo answers;
+- **"This step isn't in the recorded demo":** the recorded responses cover the demo answers;
   anything else needs live mode (presenter code).

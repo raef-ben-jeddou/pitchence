@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from pitchence import llm
 from pitchence.analyst import run_analyst
 from pitchence.models import FlawId
 
@@ -22,13 +23,23 @@ def _report(result) -> str:
     return "\n".join(lines)
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _scratch_cache(tmp_path_factory):
+    """Write these live answers to a temporary folder, never over the recorded demo in cache/llm:
+    a fresh extraction can differ slightly and would break replay of the later demo steps."""
+    mp = pytest.MonkeyPatch()
+    mp.setattr(llm, "CACHE_DIR", tmp_path_factory.mktemp("llm_cache"))
+    yield
+    mp.undo()
+
+
 @pytest.fixture(scope="module")
-def v1():
+def v1(_scratch_cache):
     return run_analyst(DATA / "v1", use_cache=False)
 
 
 @pytest.fixture(scope="module")
-def v2():
+def v2(_scratch_cache):
     return run_analyst(DATA / "v2", use_cache=False)
 
 

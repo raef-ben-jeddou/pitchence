@@ -1,4 +1,4 @@
-"""Streamlit presentation helpers: brand CSS, door stepper, cards, rubric table, gauge.
+"""Streamlit presentation helpers: brand CSS, stepper doors, cards, rubric table, gauge.
 
 Every piece of document or LLM text is HTML-escaped before it is placed in markup.
 """
@@ -51,9 +51,23 @@ h1, h2, h3 {{ color: {NAVY}; letter-spacing: -0.01em; }}
 .pc-memo {{ background: #fff; border-radius: 12px; padding: 1.3rem 1.5rem; border-top: 5px solid {NAVY}; }}
 .pc-memo h3 {{ margin-top: .9rem; font-size: 1rem; }}
 .pc-footer {{ font-size: .78rem; color: {NAVY}99; font-style: italic; margin-top: 1rem; }}
-.pc-door-row {{ display: flex; gap: .9rem; align-items: flex-end; margin: .4rem 0 1rem 0; }}
-.pc-door {{ text-align: center; font-size: .72rem; }}
+
+
 .pc-note {{ font-size: .82rem; color: {NAVY}bb; margin-top: .25rem; }}
+.pc-flow {{ display: flex; gap: .5rem; align-items: stretch; margin-top: .3rem; }}
+.pc-step {{ flex: 1; background: {CREAM}; border-radius: 10px; padding: .4rem .8rem .7rem; font-size: .9rem; }}
+.pc-step.flag {{ border-top: 3px solid {RED}; }}
+.pc-step.fix {{ border-top: 3px solid {TEAL}; }}
+.pc-step ul {{ margin: .2rem 0 .3rem 0; padding-left: 1.1rem; }}
+.pc-arrow {{ align-self: center; color: {NAVY}66; font-size: 1.2rem; }}
+.pc-rule {{ margin-top: .7rem; padding-top: .5rem; border-top: 1px solid {NAVY}14; font-size: .9rem; }}
+.pc-rule b {{ color: {TEAL}; }}
+.pc-intro {{ background: {CREAM}; border-left: 4px solid {AMBER}; border-radius: 0 10px 10px 0;
+  padding: .6rem 1rem; margin: .2rem 0 1rem 0; font-size: .95rem; }}
+.pc-room {{ background: #fff; border-radius: 12px; padding: 1rem 1.1rem; height: 100%;
+  border: 1px solid #13213C14; }}
+.pc-room b {{ color: {NAVY}; }}
+@media (max-width: 800px) {{ .pc-flow {{ flex-direction: column; }} .pc-arrow {{ transform: rotate(90deg); }} }}
 </style>
 """
 
@@ -62,28 +76,22 @@ def pill(text: str, color: str) -> str:
     return f'<span class="pc-pill" style="background:{color}">{escape(text)}</span>'
 
 
-def banner(version: str | None, investor_name: str | None) -> str:
-    ctx = " · ".join(x for x in [f"Data room {version}" if version else None, investor_name] if x)
+def banner(version_label: str | None, investor_name: str | None) -> str:
+    ctx = " · ".join(x for x in [f"TerraVolt, {version_label.lower()}" if version_label else None,
+                                 investor_name] if x)
     return f'<div class="pc-banner"><span><b>●</b> {escape(SIMULATED)}</span><span>{escape(ctx)}</span></div>'
 
 
 # --- door stepper -------------------------------------------------------------
 
-def _door_svg(state: str) -> str:
-    """Arch with an open door, echoing the 'n' of the wordmark. state: done | current | todo."""
-    stroke = {"done": AMBER, "current": TEAL, "todo": CREAM + "66"}[state]
+def _door_svg(state: str, light: bool = False) -> str:
+    """Arch with an open door, echoing the 'n' of the wordmark. state: done | current | todo.
+    light=True draws it for the cream page background instead of the navy sidebar."""
+    stroke = {"done": AMBER, "current": TEAL, "todo": (NAVY + "44") if light else (CREAM + "66")}[state]
     door = {"done": AMBER, "current": TEAL, "todo": "none"}[state]
     return (f'<svg width="34" height="40" viewBox="0 0 34 40">'
             f'<path d="M4 38 V17 a13 13 0 0 1 26 0 V38" fill="none" stroke="{stroke}" stroke-width="4"/>'
             f'<path d="M12 38 V22 L20 19 V38 Z" fill="{door}" stroke="{stroke}" stroke-width="1.5"/></svg>')
-
-
-def door_stepper(rooms: list[str], current: int, done: set[int]) -> str:
-    cells = []
-    for i, name in enumerate(rooms):
-        state = "current" if i == current else "done" if i in done else "todo"
-        cells.append(f'<div class="pc-door">{_door_svg(state)}<div>{escape(name)}</div></div>')
-    return f'<div class="pc-door-row">{"".join(cells)}</div>'
 
 
 # --- finding card -------------------------------------------------------------
@@ -92,15 +100,34 @@ def _quote(text: str, src: str, cls: str = "") -> str:
     return f'<div class="pc-quote {cls}">“{escape(text.strip())}”<span class="src">{escape(src)}</span></div>'
 
 
-def finding_card(f) -> str:
-    sev = pill(f"{f.severity} severity", SEVERITY_COLOR.get(f.severity, NAVY))
-    how = "Python cross-check" if f.source == "rule" else "AI evidence check · quotes verified"
+SEVERITY_WORD = {"high": "serious", "medium": "worth fixing", "low": "minor"}
+
+
+def finding_card(f, advice) -> str:
+    """Founder Kit format: red flag -> what the investor concludes -> do this instead."""
+    sev = pill(SEVERITY_WORD.get(f.severity, f.severity), SEVERITY_COLOR.get(f.severity, NAVY))
+    how = "found by a Python check of the numbers" if f.source == "rule" else \
+        "found by the AI, every quote checked on its page"
     ev = "".join(_quote(e.quote, f"{e.doc} · {e.ref}") for e in f.evidence)
+    steps = "".join(f"<li>{escape(s)}</li>" for s in advice.do)
     return (f'<div class="pc-card">{sev} <span class="pc-note" style="margin-left:.5rem">{escape(how)}</span>'
             f'<div class="pc-title">{escape(f.title)}</div>'
-            f'<div class="pc-label">Why it matters</div><div>{escape(f.why_it_matters)}</div>'
-            f'<div class="pc-label">Required action</div><div>{escape(f.required_action)}</div>'
-            f'<div class="pc-label">Evidence</div>{ev}</div>')
+            f'<div class="pc-flow">'
+            f'<div class="pc-step flag"><div class="pc-label">Red flag</div>{ev or "<div>-</div>"}</div>'
+            f'<div class="pc-arrow">→</div>'
+            f'<div class="pc-step"><div class="pc-label">What the investor concludes</div>'
+            f'<div>{escape(f.why_it_matters)}</div></div>'
+            f'<div class="pc-arrow">→</div>'
+            f'<div class="pc-step fix"><div class="pc-label">Do this instead</div><ul>{steps}</ul>'
+            f'<div class="pc-note"><b>In this data room:</b> {escape(f.required_action)}</div></div>'
+            f'</div><div class="pc-rule"><b>Rule:</b> {escape(advice.rule)}</div></div>')
+
+
+# --- top stepper -----------------------------------------------------------------
+
+def step_door(state: str) -> str:
+    """Door icon above a stepper button. state: done | current | todo."""
+    return f'<div style="text-align:center;height:44px">{_door_svg(state, light=True)}</div>'
 
 
 # --- rubric table ---------------------------------------------------------------

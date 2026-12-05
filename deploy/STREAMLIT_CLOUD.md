@@ -9,7 +9,7 @@ needs a PRO subscription for Docker apps; ignore them here.)
 - **Visitors** always replay the recorded AI responses: the whole demo works and costs nothing.
   Typing and speaking an answer are hidden for them.
 - **You** open the sidebar's **Presenter** section and enter the presenter code. That unlocks the
-  "Use cached results" toggle *for your browser session only*, so you can answer live.
+  "Replay the recorded demo" toggle *for your browser session only*, so you can answer live.
 
 ## One-time setup (about 15 minutes)
 
@@ -54,5 +54,5 @@ secrets. Visitors can still replay the recorded demo without it.
 - **"This app has gone over its resource limits":** reboot it from **Manage app**. Memory is
   shared by torch, the search model and the speech model; if it keeps happening, tell the
   maintainer so voice can be switched off for the hosted copy.
-- **"This step isn't in the cached results":** recorded responses cover the demo answers only;
+- **"This step isn't in the recorded demo":** recorded responses cover the demo answers only;
   anything else needs live mode (presenter code).
