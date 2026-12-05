@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import os
 from html import escape
 from pathlib import Path
@@ -23,7 +24,7 @@ from pitchence.parsing import list_files
 from pitchence.partner import run_partner
 from pitchence.pipeline import RunResult, dataroom_folder
 from pitchence.scoring import VERDICT_LABELS
-from pitchence import ui
+from pitchence import ui, voice
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
@@ -79,6 +80,11 @@ def warm_rag() -> bool:
 
 
 warm_rag()
+
+
+@st.cache_resource(show_spinner="Loading speech recognition…")
+def voice_ready() -> bool:
+    return voice.available()  # False -> no mic, text input only
 
 # ---------------------------------------------------------------------------
 # Sidebar
@@ -238,6 +244,32 @@ elif S.step == 2:
                      disabled=not any(t.role == "founder" for t in S.transcript)):
             S.interview_over = True
             st.rerun()
+        if voice_ready():
+            turn = len(S.transcript)  # new recorder per question, so it resets after each answer
+            audio = st.audio_input("Or answer by voice", key=f"mic_{turn}")
+            if audio is not None:
+                data = audio.getvalue()
+                digest = hashlib.sha256(data).hexdigest()
+                if S.get("voice_digest") != digest:  # transcribe each recording once, not on every rerun
+                    try:
+                        with st.spinner("Transcribing…"):
+                            S.voice_text = voice.transcribe(data)
+                    except Exception as e:  # noqa: BLE001
+                        S.voice_text = ""
+                        st.warning(f"Couldn't read that recording ({e}). Try again or type your answer.")
+                    S.voice_digest = digest
+                if S.get("voice_text"):
+                    # keyed by recording: a keyed widget keeps its old text, so a re-recording needs a new key
+                    spoken = st.text_area("Check the transcript, then send", S.voice_text,
+                                          key=f"vt_{digest[:12]}")
+                    if st.button("Send spoken answer", type="primary", disabled=not spoken.strip()):
+                        answer(spoken.strip())  # on failure this stops the page, keeping the transcript
+                        S.voice_text = ""
+                        st.rerun()
+                elif S.get("voice_digest") == digest:
+                    st.caption("No speech heard in that recording. Try again, closer to the mic.")
+            if replay_mode():
+                st.caption("Spoken and typed answers are answered live: turn off **Use cached results** first.")
         typed = st.chat_input("Answer as the founder…")
         if typed:
             answer(typed)

@@ -60,6 +60,9 @@ def main() -> int:
         warm = run_all("warm")
         print(f"  cache files: {before} -> {len(list(CACHE_DIR.glob('*.json')))}")
 
+        from pitchence import voice  # download the speech model now, not on stage
+        print(f"  voice input: {'ready' if voice.available() else 'unavailable (text input only)'}")
+
     print("Replay check (PITCHENCE_REPLAY=1, no network)…")
     os.environ["PITCHENCE_REPLAY"] = "1"
     os.environ.pop("ANTHROPIC_API_KEY", None)  # prove no call can reach the API

@@ -10,3 +10,5 @@ streamlit
 # RAG (step 3; cuttable, see plan)
 chromadb
 sentence-transformers
+# Voice input (step 8; optional - the app falls back to text if it's missing)
+faster-whisper
