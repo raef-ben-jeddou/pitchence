@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import os
 from html import escape
 from pathlib import Path
@@ -19,7 +20,7 @@ from pitchence.associate import first_question, record_answer
 from pitchence.compare import compare
 from pitchence.demo import answer_for
 from pitchence.investors import INVESTOR_IDS, load_investor
-from pitchence.llm import LLMError, replay_mode
+from pitchence.llm import LLMError, replay_mode, set_replay
 from pitchence.parsing import list_files
 from pitchence.partner import run_partner
 from pitchence.pipeline import RunResult, dataroom_folder
@@ -59,6 +60,15 @@ def run_key(version: str, investor_id: str) -> str:
     return f"{version}|{investor_id}"
 
 
+# Public deployment: set PITCHENCE_LIVE_PASSWORD (a Space secret) and visitors only ever replay
+# recorded responses; the presenter types the code in the sidebar to unlock live AI calls.
+LIVE_CODE = os.environ.get("PITCHENCE_LIVE_PASSWORD", "")
+
+
+def live_locked() -> bool:
+    return bool(LIVE_CODE) and not S.get("live_unlocked", False)
+
+
 def llm_guard(label: str, fn, *args, **kwargs):
     """Run an LLM-backed step; on failure show a readable error and stop the page."""
     try:
@@ -67,7 +77,10 @@ def llm_guard(label: str, fn, *args, **kwargs):
     except (LLMError, anthropic.APIError) as e:
         if replay_mode():
             st.warning("This step isn't in the cached results (cached runs cover the demo answers only). "
-                       "Use the demo answer, or turn off **Use cached results** in the sidebar to ask the AI live.")
+                       "Use the demo answer" + (". Live answers are reserved for the presenter in this public "
+                                                "demo." if live_locked() else
+                                                ", or turn off **Use cached results** in the sidebar to ask "
+                                                "the AI live."))
         else:
             st.error(f"The AI step failed: {e}. Try again, or turn on **Use cached results** in the sidebar.")
         st.stop()
@@ -104,10 +117,20 @@ with st.sidebar:
                      width="stretch"):
             go(i)
     st.divider()
-    S.replay = st.toggle("Use cached results", value=S.replay,
-                         help="Replay recorded AI responses: instant, identical every time, works offline. "
-                              "Turn off to call the AI live (needed for answers you type yourself).")
-    os.environ["PITCHENCE_REPLAY"] = "1" if S.replay else "0"  # read by llm.call_json on every call
+    if live_locked():
+        S.replay = True  # public visitors replay recorded responses: no API spend
+        with st.expander("Presenter"):
+            code = st.text_input("Presenter code", type="password", key="presenter_code")
+            if code and hmac.compare_digest(code, LIVE_CODE):
+                S.live_unlocked = True
+                st.rerun()
+            elif code:
+                st.caption("Wrong code.")
+    else:
+        S.replay = st.toggle("Use cached results", value=S.replay,
+                             help="Replay recorded AI responses: instant, identical every time, works "
+                                  "offline. Turn off to call the AI live (needed for answers you type yourself).")
+    set_replay(S.replay)  # per session (this thread), read by llm.call_json on every call
     st.caption(f"Data room: **{S.version}**  \nInvestor: **{load_investor(S.investor_id).name}**")
     if st.button("Start over", width="stretch"):
         for k in DEFAULTS:
@@ -244,7 +267,10 @@ elif S.step == 2:
                      disabled=not any(t.role == "founder" for t in S.transcript)):
             S.interview_over = True
             st.rerun()
-        if voice_ready():
+        if live_locked():
+            st.caption("This public demo replays the recorded founder answers. "
+                       "Answering in your own words is enabled in the live presentation.")
+        elif voice_ready():
             turn = len(S.transcript)  # new recorder per question, so it resets after each answer
             audio = st.audio_input("Or answer by voice", key=f"mic_{turn}")
             if audio is not None:
@@ -270,7 +296,7 @@ elif S.step == 2:
                     st.caption("No speech heard in that recording. Try again, closer to the mic.")
             if replay_mode():
                 st.caption("Spoken and typed answers are answered live: turn off **Use cached results** first.")
-        typed = st.chat_input("Answer as the founder…")
+        typed = None if live_locked() else st.chat_input("Answer as the founder…")
         if typed:
             answer(typed)
             st.rerun()

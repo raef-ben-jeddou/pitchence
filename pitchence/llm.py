@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 from pathlib import Path
 from typing import TypeVar
 
@@ -40,7 +41,20 @@ def _get_client() -> anthropic.Anthropic:
     return _client
 
 
+_local = threading.local()
+
+
+def set_replay(flag: bool | None) -> None:
+    """Per-thread override of PITCHENCE_REPLAY. Streamlit runs each browser session's script
+    in its own thread, so the app calls this on every run: one visitor's setting can't leak
+    into another's, which matters on a public deployment. None = fall back to the env var."""
+    _local.replay = flag
+
+
 def replay_mode() -> bool:
+    flag = getattr(_local, "replay", None)
+    if flag is not None:
+        return flag
     return os.environ.get("PITCHENCE_REPLAY", "0") == "1"
 
 
