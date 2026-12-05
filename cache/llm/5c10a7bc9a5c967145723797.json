@@ -1,0 +1,46 @@
+{
+  "thesis_alignment": "TerraVolt fits well: it is an energy hardware company in Tunisia, a region the investor covers, with a clear founder-led story at pre-seed or seed. The €800k raise is above this investor's €25k to €100k ticket, so it would need to sit alongside other angels or a lead.",
+  "strengths": [
+    "The CEO, CTO and COO have relevant backgrounds (PhD and eight years in photovoltaic research, cell manufacturing process engineering, ten years of industrial operations in Tunisia) and have worked together full time since 2023.",
+    "Every document check passed: the TRL claim matches the test evidence, performance claims are backed by measured data, and deck revenue matches the model.",
+    "The €800k ask matches the use-of-funds total and the founder itemised each line, tied to a milestone.",
+    "The founder was honest about the gap, saying 'no field data yet; the pilot is designed to produce it'."
+  ],
+  "principal_concerns": [
+    "There is no signed or paid commitment for the product: two letters of intent from Sousse and Sfax and a €90k pilot fee that sits in TerraVolt's own 2026 plan, not in an agreed contract.",
+    "The founder did not name the biggest technical risk in moving from lab to pilot, or say what pilot result would show it is resolved.",
+    "The evidence is lab-scale only (1 cm2 cells, 12 repeats, 500 hours of damp-heat) with no field data, so reliability and operating economics are unproven."
+  ],
+  "conditions_for_reconsideration": [
+    "1. Provide a signed pilot agreement with at least one of the two sites, with the fee, scope and timeline agreed.",
+    "2. State the single biggest technical risk in going from lab to industrial pilot, and the measurable pilot results that would show it is resolved.",
+    "3. Show how the lab evidence (cell size, number of repeats, damp-heat hours) will carry over to pilot-scale modules, and what the pilot will measure."
+  ],
+  "criteria": [
+    {
+      "criterion_id": "team",
+      "status": "green",
+      "reason": "The CEO (PhD, eight years in photovoltaic research), CTO (process engineering at a cell manufacturer) and COO (ten years of Tunisian industrial operations) have relevant experience, have worked together since 2023, and the founder answered precisely and admitted 'no field data yet'."
+    },
+    {
+      "criterion_id": "story_clarity",
+      "status": "green",
+      "reason": "The founder explained TRL 5, the lab evidence and the pilot as the next step simply, and the Analyst found no contradictions between the documents and the story."
+    },
+    {
+      "criterion_id": "traction",
+      "status": "red",
+      "reason": "The founder cited only two letters of intent and pilot fees in TerraVolt's own plan (€90k), with no signed pilot contract or paid revenue, and letters of intent do not count."
+    },
+    {
+      "criterion_id": "numbers_consistency",
+      "status": "green",
+      "reason": "The Analyst confirmed that deck revenue matches the financial model, and the founder's figures in the interview matched the documents."
+    },
+    {
+      "criterion_id": "ask",
+      "status": "green",
+      "reason": "The €800k raise matches the use-of-funds total, and the founder itemised the lines (€230k, €250k, €200k, €80k, €40k) and tied each to a milestone."
+    }
+  ]
+}

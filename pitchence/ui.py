@@ -145,7 +145,9 @@ def gauge(score: float, verdict_label: str, size: int = 230) -> str:
     s = max(0.0, min(100.0, score))
     ang = math.pi * s / 100
     nx, ny = 110 - 72 * math.cos(ang), 105 - 72 * math.sin(ang)
-    color = RED if s < 50 else AMBER if s < 75 else TEAL
+    # pill colour follows the verdict, not the score: a capped verdict (85 but Hold) must read amber
+    color = next((c for word, c in (("Pass", RED), ("Hold", AMBER), ("Invest", TEAL))
+                  if verdict_label.startswith(word)), RED if s < 50 else AMBER if s < 75 else TEAL)
     return (f'<div style="text-align:center"><svg width="{size}" height="{size * 0.62:.0f}" viewBox="0 0 220 136">'
             f'{arc(0, 49.6, RED + "cc")}{arc(50.4, 74.6, AMBER + "cc")}{arc(75.4, 100, TEAL + "cc")}'
             f'<line x1="110" y1="105" x2="{nx:.1f}" y2="{ny:.1f}" stroke="{NAVY}" stroke-width="4" stroke-linecap="round"/>'

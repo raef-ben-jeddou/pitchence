@@ -67,7 +67,8 @@ def _checks_block(findings: list[Finding]) -> str:
 
 
 def _rubric_block(rubric: Rubric) -> str:
-    return "\n".join(f"- {c.id} | {c.name} (weight {c.weight}). Green: {c.green} Red: {c.red}"
+    return "\n".join(f"- {c.id} | {c.name} (weight {c.weight}). Green: {c.green}"
+                     + (f" Amber: {c.amber}" if c.amber else "") + f" Red: {c.red}"
                      for c in rubric.criteria)
 
 

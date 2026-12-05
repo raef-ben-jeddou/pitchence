@@ -17,6 +17,7 @@ class Criterion(BaseModel):
     weight: int
     green: str
     red: str
+    amber: str | None = None  # optional: spell out the middle ground where it is easy to over-credit
 
 
 class Rubric(BaseModel):

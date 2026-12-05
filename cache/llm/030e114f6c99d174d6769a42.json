@@ -1,0 +1,58 @@
+{
+  "thesis_alignment": "Strong fit: climate deep tech in Tunisia (MENA) with an €800k pre-seed/seed raise, inside the €300k to €1M ticket range, with a local team and local pilot sites.",
+  "strengths": [
+    "TRL 5 from laboratory validation is stated honestly, and the analyst confirmed it matches the technical documents with no overstated claims.",
+    "Every deck performance claim is backed by measured test data, and the deck revenue figures match the financial model.",
+    "The €800k raise matches the use-of-funds total, with each line tied to a milestone: stability work, pilot, hires, IEC 61215 pre-certification and operations.",
+    "The team mixes industrial experience (CTO ran process engineering at a cell maker, COO has ten years of industrial operations in Tunisia) and has local pilot access in Sousse and Sfax."
+  ],
+  "principal_concerns": [
+    "No signed or paid commitment yet: the two letters of intent are non-binding and the €45k per-site pilot fees are still under negotiation.",
+    "It is unclear who pays for installing and operating the unit on site, and how the €90k of fees relates to the €250k pilot budget in this round.",
+    "The founder did not say who will lead the on-site pilot in Sousse and Sfax.",
+    "The next funding event is not named, and the pilot has no stated pass thresholds for the next round."
+  ],
+  "conditions_for_reconsideration": [
+    "1. Provide signed pilot agreements with agreed fees (the €45k per site), or evidence of payment commitment from both sites.",
+    "2. Show a pilot budget that splits installation and operating costs between the customer fees and the €250k from this round.",
+    "3. Name the person who will lead the on-site pilot in Sousse and Sfax.",
+    "4. Set out the next funding event (size and timing) and the pilot pass thresholds that would support it."
+  ],
+  "criteria": [
+    {
+      "criterion_id": "trl_evidence",
+      "status": "green",
+      "reason": "The analyst check passed that the claimed TRL 5 matches the test evidence, and the founder was honest that it rests on laboratory validation with a funded, specific next step (six-month pilot, 1,000 hours of damp-heat at month 6)."
+    },
+    {
+      "criterion_id": "technical_claims",
+      "status": "green",
+      "reason": "The analyst check passed that every performance claim in the deck is backed by measured test data in the technical documents."
+    },
+    {
+      "criterion_id": "commercial_validation",
+      "status": "red",
+      "reason": "The founder admitted the two letters of intent are not binding and the €45k pilot fees are still being negotiated, so there is no signed or paid commitment."
+    },
+    {
+      "criterion_id": "financial_consistency",
+      "status": "green",
+      "reason": "The analyst check passed that deck revenue figures match the financial model."
+    },
+    {
+      "criterion_id": "raise_milestones",
+      "status": "green",
+      "reason": "The raise of €800k matches the use-of-funds total (€230k + €250k + €200k + €80k + €40k), and each line is tied to a milestone at months 6, 12 and 15."
+    },
+    {
+      "criterion_id": "thesis_fit",
+      "status": "green",
+      "reason": "TerraVolt is climate and energy deep tech in Tunisia, raising €800k at pre-seed/seed, which fits the fund's sector, stage, geography and ticket range."
+    },
+    {
+      "criterion_id": "dataroom_completeness",
+      "status": "green",
+      "reason": "The data room holds the deck, financials, technical report, use of funds and cap table, and the analyst check on required documents passed."
+    }
+  ]
+}
