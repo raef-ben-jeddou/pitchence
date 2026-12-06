@@ -8,7 +8,7 @@ from pydantic import BaseModel, create_model
 
 from .associate import _findings_block, _transcript_block
 from .investors import Rubric, load_investor
-from .llm import LLMError, call_json
+from .llm import EXAMPLE_STARTUP, LLMError, call_json, prompt_for
 from .models import Finding, FlawId, Turn
 from .scoring import Status, compute_score, criterion_points, verdict
 
@@ -73,7 +73,7 @@ def _rubric_block(rubric: Rubric) -> str:
 
 
 def run_partner(investor_id: str, files: list[str], findings: list[Finding], transcript: list[Turn],
-                use_cache: bool = True) -> PartnerResult:
+                use_cache: bool = True, startup: str = EXAMPLE_STARTUP) -> PartnerResult:
     inv = load_investor(investor_id)
     schema = _output_schema(inv.rubric)
     graded = "\n".join(
@@ -85,7 +85,7 @@ def run_partner(investor_id: str, files: list[str], findings: list[Finding], tra
             f"ANALYST CHECKS (run on the documents)\n{_checks_block(findings)}\n\n"
             f"ANALYST FINDINGS\n{_findings_block(findings)}\n\n"
             f"INTERVIEW TRANSCRIPT\n{graded}")
-    system = (PROMPTS / "partner.md").read_text(encoding="utf-8")
+    system = prompt_for((PROMPTS / "partner.md").read_text(encoding="utf-8"), startup)
 
     for attempt in range(2):
         out = call_json(system, user, schema, use_cache=use_cache and attempt == 0, effort="high")

@@ -395,7 +395,7 @@ elif S.step == 2:
 
     def answer(text: str):
         nxt = llm_guard("The Associate is weighing your answer…", record_answer,
-                        S.investor_id, a.findings, S.transcript, text)
+                        S.investor_id, a.findings, S.transcript, text, startup=S.startup)
         if nxt is None:
             S.interview_over = True
 
@@ -465,7 +465,7 @@ elif S.step == 3:
     a = S.analyst
     if S.partner is None:
         S.partner = llm_guard("The Partner is writing the investment committee memo…", run_partner,
-                              S.investor_id, a.files, a.findings, S.transcript)
+                              S.investor_id, a.files, a.findings, S.transcript, startup=S.startup)
     key = run_key(S.version, S.investor_id)
     if key not in S.runs:
         # built from plain dicts so it survives Streamlit reloading the pitchence modules

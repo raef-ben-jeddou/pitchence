@@ -77,6 +77,17 @@ def _key(system: str, user: str, schema: type[BaseModel]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
 
 
+EXAMPLE_STARTUP = "TerraVolt"  # the name the prompt files are written for
+
+
+def prompt_for(text: str, startup: str = EXAMPLE_STARTUP) -> str:
+    """A prompt file's text, about `startup` instead of the TerraVolt example. TerraVolt gets the
+    file unchanged, so the recorded demo's cache keys (a hash of the prompt) stay valid."""
+    if startup == EXAMPLE_STARTUP:
+        return text
+    return text.replace(f"{EXAMPLE_STARTUP}, a fictional startup", f"{startup}, a startup")                .replace(EXAMPLE_STARTUP, startup)
+
+
 def call_json(system: str, user: str, schema: type[T], *, use_cache: bool = True,
               effort: str = "medium", max_tokens: int = 16000) -> T:
     """Call the model and return a validated `schema` instance."""
